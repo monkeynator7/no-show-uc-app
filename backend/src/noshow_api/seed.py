@@ -109,6 +109,8 @@ def reset_database(session: Session) -> None:
     tables = ", ".join(t.name for t in Base.metadata.sorted_tables)
     session.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
     session.execute(text("ALTER SEQUENCE appointment_code_seq RESTART WITH 1001"))
+    # Rows loaded earlier in this session (e.g. the current user) no longer exist.
+    session.expunge_all()
 
 
 def load_seed(session: Session, *, now: datetime = REFERENCE_NOW) -> None:
