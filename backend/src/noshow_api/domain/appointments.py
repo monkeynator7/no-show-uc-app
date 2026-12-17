@@ -59,3 +59,14 @@ def ensure_transition(
 def cancellation_releases_slot(*, starts_at: datetime, cancelled_at: datetime) -> bool:
     """R2: only a cancellation made 60 minutes or more before the start frees the slot."""
     return starts_at - cancelled_at >= RELEASE_MIN_LEAD
+
+
+def allowed_targets(
+    current: AppointmentStatus, *, starts_at: datetime, now: datetime
+) -> list[AppointmentStatus]:
+    """Transitions available right now, so the interface only offers valid actions."""
+    return [
+        target
+        for target in AppointmentStatus
+        if target in ALLOWED_TRANSITIONS[current] and not (target is S.NO_SHOW and now < starts_at)
+    ]

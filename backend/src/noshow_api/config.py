@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     # When unset the real clock is used.
     app_now: datetime | None = None
     demo_mode: bool = False
+    # Browser origins allowed to call the API (the Vite dev server by default).
+    cors_origins: list[str] = ["http://localhost:5173"]
 
     @field_validator("app_now")
     @classmethod

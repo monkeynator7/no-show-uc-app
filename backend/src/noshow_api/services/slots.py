@@ -18,6 +18,7 @@ from noshow_api.domain.waitlist import OfferOutcome, Priority, SlotStatus, Waitl
 from noshow_api.models import (
     Appointment,
     AppointmentSource,
+    ConsultationType,
     OfferResponse,
     Patient,
     ReleasedSlot,
@@ -273,3 +274,46 @@ def opt_out(session: Session, entry_id: int, *, now: datetime) -> WaitlistEntry:
     entry.closed_at = now
     session.flush()
     return entry
+
+
+def book_manually(
+    session: Session,
+    slot_id: int,
+    *,
+    patient_id: str,
+    consultation_type_code: int,
+    now: datetime,
+) -> Appointment:
+    """«Citar de 0»: the secretary fills the slot with a patient of her choice."""
+    slot = get_slot(session, slot_id, for_update=True)
+    _ensure_offerable(slot, now)
+    if pending_offer(session, slot.id) is not None:
+        raise SlotNotOfferableError(
+            "Hay una oferta en curso para este cupo: registra su respuesta primero."
+        )
+    if session.get(Patient, patient_id) is None:
+        raise NotFoundError(f"El paciente {patient_id} no existe.")
+    if session.get(ConsultationType, consultation_type_code) is None:
+        raise NotFoundError(f"El tipo de consulta {consultation_type_code} no existe.")
+    conflict = session.scalars(_overlapping_appointment(slot, patient_id)).first()
+    if conflict is not None:
+        raise SchedulingConflictError(f"{patient_id} ya tiene la cita {conflict} a esa hora.")
+
+    appointment = Appointment(
+        center_id=slot.center_id,
+        professional_id=slot.professional_id,
+        box_id=slot.box_id,
+        specialty_code=slot.specialty_code,
+        consultation_type_code=consultation_type_code,
+        patient_id=patient_id,
+        starts_at=slot.starts_at,
+        ends_at=slot.ends_at,
+        status=AppointmentStatus.SCHEDULED,
+        source=AppointmentSource.MANUAL,
+    )
+    session.add(appointment)
+    session.flush()
+    slot.status = SlotStatus.RECOVERED
+    slot.recovered_appointment_id = appointment.id
+    session.flush()
+    return appointment

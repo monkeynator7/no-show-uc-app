@@ -268,3 +268,16 @@ class OfferResponse(Base):
     outcome: Mapped[OfferOutcome] = mapped_column(pg_enum(OfferOutcome, "offer_outcome"))
     responded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     responded_by: Mapped[int | None] = mapped_column(ForeignKey("staff_users.id"))
+
+
+# --- Demo ---------------------------------------------------------------------------------
+
+
+class DemoClock(Base):
+    """Simulated current time for the public demo (DEMO_MODE). Stored in the database so every
+    serverless instance sees the same value."""
+
+    __tablename__ = "demo_clock"
+    __table_args__ = (CheckConstraint("id = 1", name="ck_demo_clock_single_row"),)
+    id: Mapped[int] = mapped_column(SmallInteger, primary_key=True, default=1)
+    simulated_now: Mapped[datetime] = mapped_column(DateTime(timezone=True))

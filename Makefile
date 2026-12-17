@@ -1,4 +1,4 @@
-.PHONY: db-up db-down migrate seed test lint typecheck check
+.PHONY: db-up db-down migrate seed api test lint typecheck check
 
 BACKEND = cd backend && uv run
 
@@ -13,6 +13,9 @@ migrate: db-up
 
 seed: migrate
 	$(BACKEND) python -m noshow_api.seed
+
+api: migrate
+	cd backend && APP_NOW=2026-12-16T12:00:00-03:00 DEMO_MODE=true uv run uvicorn noshow_api.main:app --reload --port 8000
 
 test: db-up
 	$(BACKEND) pytest
