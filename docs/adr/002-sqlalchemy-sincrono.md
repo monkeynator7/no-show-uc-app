@@ -1,6 +1,6 @@
 # ADR-002: SQLAlchemy síncrono con FastAPI
 
-**Estado:** Propuesta · **Fecha:** 2026-12-17
+**Estado:** Aceptada · **Fecha:** 2026-12-17
 
 ## Contexto
 La guía habitual de FastAPI recomienda async de punta a punta. FastAPI también soporta
@@ -31,9 +31,9 @@ El cuello de botella son los bloqueos de fila en PostgreSQL, no los hilos. Async
 Migrar hoy es barato (aún no existe la capa HTTP: son ~4 archivos de servicios y las pruebas);
 después cuesta más.
 
-## Recomendación
-Mantener síncrono y explicarlo en la defensa, salvo que la evaluación valore explícitamente async.
-Si se migra, hacerlo **antes** de la fase 2 (API).
+## Decisión
+Mantener síncrono. Se explica en la defensa: el límite real son los bloqueos de fila en
+PostgreSQL, no los hilos, y FastAPI soporta oficialmente endpoints `def`.
 
 ## Consecuencias
 - Endpoints declarados con `def` (no `async def`) para no bloquear el event loop.
