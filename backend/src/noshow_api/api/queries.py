@@ -276,8 +276,8 @@ def decode_cursor(cursor: str) -> tuple[slot_service.QueueKey, int]:
 
 def _waiting_reason(priority: Priority, entered_on: date, days: int) -> str:
     return (
-        f"Prioridad {PRIORITY_LABELS_ES[priority]} · en lista desde el "
-        f"{entered_on:%d-%m-%Y} ({days} días)"
+        f"Prioridad {PRIORITY_LABELS_ES[priority].lower()}, en lista desde el "
+        f"{entered_on:%d-%m-%Y} ({days} días)."
     )
 
 

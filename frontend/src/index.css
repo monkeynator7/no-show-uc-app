@@ -1,0 +1,170 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · brand: UC Christus (sampled from palette/ screenshots 2026-12-17)
+ * paper: oklch(99.3% 0.003 310) · accent: oklch(38.1% 0.137 318) · display: system-ui · body: system-ui
+ * nav: top bar · signature: the slot queue, a released slot offered down the waitlist with phone at hand · states: loading, empty, error, full
+ * axes: light/grotesk-sans/chromatic-purple · posture: docked side panel · contrast: pass · modes: light+dark · v2.0.0 */
+/* Hallmark · pre-emit critique: P2 H- E2 S2 R2 V1 · weakest: V, an 8-column grid is dense; each cell carries one name, one status and the risk mark, nothing more */
+@import "tailwindcss";
+
+/* Tokens: every colour and font in the app comes from here (Tailwind's default palette is off). */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+
+  --color-paper: oklch(99.3% 0.003 310);
+  --color-paper-2: oklch(97.6% 0.01 312);
+  --color-paper-3: oklch(94.6% 0.017 312);
+  --color-ink: oklch(23% 0.035 312);
+  --color-ink-2: oklch(37% 0.035 312);
+  --color-muted: oklch(49% 0.025 312);
+  --color-rule: oklch(89.5% 0.016 312);
+  --color-rule-strong: oklch(62% 0.02 312);
+  --color-accent: oklch(38.1% 0.137 318);
+  --color-accent-hover: oklch(32% 0.13 318);
+  --color-accent-ink: oklch(98.8% 0.004 312);
+  --color-accent-soft: oklch(95% 0.03 318);
+  --color-link: oklch(53.2% 0.177 262);
+  --color-focus: oklch(53.2% 0.177 262);
+  /* Brand band: the institutional purple in both modes, white wordmark on it. */
+  --color-brand: oklch(38.1% 0.137 318);
+  --color-brand-ink: oklch(98.8% 0.004 312);
+  --color-brand-line: oklch(53.2% 0.177 262);
+
+  /* Status chips: tinted ground, same-hue ink (9:1 or more in both modes). */
+  --color-scheduled-bg: oklch(95% 0.03 262);
+  --color-scheduled-ink: oklch(36% 0.12 262);
+  --color-confirmed-bg: oklch(95% 0.03 230);
+  --color-confirmed-ink: oklch(36% 0.12 230);
+  --color-arrived-bg: oklch(95% 0.03 190);
+  --color-arrived-ink: oklch(36% 0.12 190);
+  --color-attended-bg: oklch(95% 0.03 150);
+  --color-attended-ink: oklch(36% 0.12 150);
+  --color-cancelled-bg: oklch(95% 0.01 312);
+  --color-cancelled-ink: oklch(40% 0.04 312);
+  --color-no-show-bg: oklch(95% 0.03 27);
+  --color-no-show-ink: oklch(40% 0.14 27);
+  --color-risk-bg: oklch(95% 0.04 75);
+  --color-risk-ink: oklch(40% 0.1 60);
+  --color-released-bg: oklch(95% 0.03 318);
+  --color-released-ink: oklch(36% 0.13 318);
+  --color-error: oklch(48% 0.17 27);
+  --color-success: oklch(42% 0.11 150);
+
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-body);
+
+  --radius-control: 6px;
+  --radius-card: 8px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+}
+
+/* Dark: re-derived per token, same hues. */
+[data-mode="dark"] {
+  --color-paper: oklch(17% 0.014 312);
+  --color-paper-2: oklch(20.5% 0.016 312);
+  --color-paper-3: oklch(24% 0.018 312);
+  --color-ink: oklch(94.5% 0.01 312);
+  --color-ink-2: oklch(83% 0.015 312);
+  --color-muted: oklch(71% 0.02 312);
+  --color-rule: oklch(32% 0.02 312);
+  --color-rule-strong: oklch(55% 0.02 312);
+  --color-accent: oklch(72% 0.12 316);
+  --color-accent-hover: oklch(78% 0.11 316);
+  --color-accent-ink: oklch(17% 0.03 316);
+  --color-accent-soft: oklch(28% 0.05 316);
+  --color-link: oklch(74% 0.12 262);
+  --color-focus: oklch(74% 0.12 262);
+  --color-scheduled-bg: oklch(27% 0.04 262);
+  --color-scheduled-ink: oklch(88% 0.07 262);
+  --color-confirmed-bg: oklch(27% 0.04 230);
+  --color-confirmed-ink: oklch(88% 0.07 230);
+  --color-arrived-bg: oklch(27% 0.04 190);
+  --color-arrived-ink: oklch(88% 0.07 190);
+  --color-attended-bg: oklch(27% 0.04 150);
+  --color-attended-ink: oklch(88% 0.07 150);
+  --color-cancelled-bg: oklch(25% 0.015 312);
+  --color-cancelled-ink: oklch(80% 0.02 312);
+  --color-no-show-bg: oklch(27% 0.05 27);
+  --color-no-show-ink: oklch(88% 0.07 27);
+  --color-risk-bg: oklch(28% 0.05 75);
+  --color-risk-ink: oklch(88% 0.08 75);
+  --color-released-bg: oklch(28% 0.05 318);
+  --color-released-ink: oklch(88% 0.07 318);
+  --color-error: oklch(75% 0.13 27);
+  --color-success: oklch(78% 0.11 150);
+  font-weight: 350;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode]) {
+    --color-paper: oklch(17% 0.014 312);
+    --color-paper-2: oklch(20.5% 0.016 312);
+    --color-paper-3: oklch(24% 0.018 312);
+    --color-ink: oklch(94.5% 0.01 312);
+    --color-ink-2: oklch(83% 0.015 312);
+    --color-muted: oklch(71% 0.02 312);
+    --color-rule: oklch(32% 0.02 312);
+    --color-rule-strong: oklch(55% 0.02 312);
+    --color-accent: oklch(72% 0.12 316);
+    --color-accent-hover: oklch(78% 0.11 316);
+    --color-accent-ink: oklch(17% 0.03 316);
+    --color-accent-soft: oklch(28% 0.05 316);
+    --color-link: oklch(74% 0.12 262);
+    --color-focus: oklch(74% 0.12 262);
+    --color-scheduled-bg: oklch(27% 0.04 262);
+    --color-scheduled-ink: oklch(88% 0.07 262);
+    --color-confirmed-bg: oklch(27% 0.04 230);
+    --color-confirmed-ink: oklch(88% 0.07 230);
+    --color-arrived-bg: oklch(27% 0.04 190);
+    --color-arrived-ink: oklch(88% 0.07 190);
+    --color-attended-bg: oklch(27% 0.04 150);
+    --color-attended-ink: oklch(88% 0.07 150);
+    --color-cancelled-bg: oklch(25% 0.015 312);
+    --color-cancelled-ink: oklch(80% 0.02 312);
+    --color-no-show-bg: oklch(27% 0.05 27);
+    --color-no-show-ink: oklch(88% 0.07 27);
+    --color-risk-bg: oklch(28% 0.05 75);
+    --color-risk-ink: oklch(88% 0.08 75);
+    --color-released-bg: oklch(28% 0.05 318);
+    --color-released-ink: oklch(88% 0.07 318);
+    --color-error: oklch(75% 0.13 27);
+    --color-success: oklch(78% 0.11 150);
+    font-weight: 350;
+  }
+}
+
+@layer base {
+  :root { color-scheme: light dark; }
+  [data-mode="light"] { color-scheme: light; }
+  [data-mode="dark"] { color-scheme: dark; }
+  html, body { overflow-x: clip; }
+  html { scrollbar-color: var(--color-rule-strong) var(--color-paper-2); }
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--font-display); overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  ::selection { background: color-mix(in oklab, var(--color-accent) 22%, transparent); }
+  .num { font-variant-numeric: tabular-nums; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes sheet-in {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}

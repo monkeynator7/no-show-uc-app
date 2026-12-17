@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Agenda ambulatoria y recuperación de cupos liberados. Prototipo con datos ficticios." />
+    <title>Cupos que no se pierden</title>
+    <script>
+      // Apply the saved light/dark choice before first paint to avoid a flash.
+      try {
+        const mode = localStorage.getItem('mode')
+        if (mode === 'light' || mode === 'dark') document.documentElement.dataset.mode = mode
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <noscript>Esta herramienta necesita JavaScript activado.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

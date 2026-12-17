@@ -153,7 +153,7 @@ def test_ca1_ca2_full_flow(client: TestClient) -> None:
     page = client.get(f"/api/slots/{slot['id']}/candidates", headers=SECRETARY).json()
     assert [c["patient"]["id"] for c in page["items"][:3]] == ["PAC-022", "PAC-014", "PAC-031"]
     assert page["items"][0]["position"] == 1
-    assert "Prioridad Alta" in page["items"][0]["reason"]
+    assert page["items"][0]["reason"].startswith("Prioridad alta, en lista desde el 28-11-2026")
     assert page["items"][0]["patient"]["phone"]
 
     offer = client.post(f"/api/slots/{slot['id']}/offers", headers=SECRETARY)
