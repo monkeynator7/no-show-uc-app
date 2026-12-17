@@ -33,3 +33,7 @@ make check  # lint + tipos + pruebas
 | R5 registro de ofertas | tablas `slot_offers` y `offer_responses`, solo inserción (trigger en la migración) |
 | R6 un box, una cita | restricción de exclusión `ex_appointments_box_overlap` en PostgreSQL |
 | R7 riesgo de inasistencia | `services/risk.py` (≥ 2 en 90 días, historial + agenda) |
+
+## Decisiones
+
+Las decisiones de arquitectura están en [`docs/adr/`](docs/adr/README.md).

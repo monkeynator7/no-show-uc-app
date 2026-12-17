@@ -70,9 +70,15 @@ def _overlapping_appointment(slot: ReleasedSlot, patient_id: object) -> Select[s
 
 def _queue(slot: ReleasedSlot) -> Select[WaitlistEntry, Patient]:
     """People waiting for this specialty in this center (R4), in clinical order (R3),
-    excluding anyone already contacted for this same slot."""
+    excluding anyone already contacted for this same slot and anyone who is being offered
+    another slot right now (they keep their place and come back once they answer)."""
     already_offered = exists().where(
         SlotOffer.slot_id == slot.id, SlotOffer.waitlist_entry_id == WaitlistEntry.id
+    )
+    other_offer = aliased(SlotOffer)
+    offer_in_progress = exists().where(
+        other_offer.waitlist_entry_id == WaitlistEntry.id,
+        ~exists().where(OfferResponse.offer_id == other_offer.id),
     )
     return (
         select(WaitlistEntry, Patient)
@@ -82,6 +88,7 @@ def _queue(slot: ReleasedSlot) -> Select[WaitlistEntry, Patient]:
             WaitlistEntry.specialty_code == slot.specialty_code,
             WaitlistEntry.status == WaitlistStatus.ACTIVE,
             ~already_offered,
+            ~offer_in_progress,
         )
         .order_by(WaitlistEntry.priority, WaitlistEntry.entered_on, WaitlistEntry.id)
     )
@@ -199,7 +206,15 @@ def respond(
     if session.get(OfferResponse, offer.id) is not None:
         raise OfferAlreadyAnsweredError("Esta oferta ya tiene una respuesta registrada.")
     entry = session.get(WaitlistEntry, offer.waitlist_entry_id, with_for_update=True)
-    assert entry is not None  # guaranteed by the foreign key
+    if entry is None:  # pragma: no cover - guaranteed by the foreign key
+        raise NotFoundError(f"La inscripción {offer.waitlist_entry_id} no existe.")
+    # The person may have been booked or left the list through another slot meanwhile.
+    if outcome in (OfferOutcome.ACCEPTED, OfferOutcome.OPTED_OUT) and (
+        entry.status is not WaitlistStatus.ACTIVE
+    ):
+        raise NotOnWaitlistError(
+            f"{entry.patient_id} ya no está en la lista de espera; registra otra respuesta."
+        )
 
     appointment = None
     if outcome is OfferOutcome.ACCEPTED:

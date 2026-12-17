@@ -2,6 +2,7 @@ from datetime import datetime
 from functools import lru_cache
 from zoneinfo import ZoneInfo
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 CLINIC_TZ = ZoneInfo("America/Santiago")
@@ -15,6 +16,14 @@ class Settings(BaseSettings):
     # When unset the real clock is used.
     app_now: datetime | None = None
     demo_mode: bool = False
+
+    @field_validator("app_now")
+    @classmethod
+    def require_timezone(cls, value: datetime | None) -> datetime | None:
+        # Every rule compares against timezone-aware timestamps from the database.
+        if value is not None and value.tzinfo is None:
+            raise ValueError("APP_NOW must include a UTC offset, e.g. 2026-12-16T12:00:00-03:00")
+        return value
 
 
 @lru_cache

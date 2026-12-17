@@ -37,6 +37,15 @@ def test_r6_box_cannot_be_double_booked(session: Session) -> None:
         session.flush()
 
 
+def test_r6_back_to_back_appointments_can_share_a_box(session: Session) -> None:
+    # Ranges are half-open [start, end): 13:30-14:00 touches CIT-0100 (14:00) without overlap.
+    session.add(appointment_in_box_b1("2026-12-17 13:30", status=AppointmentStatus.SCHEDULED))
+    session.flush()
+    with pytest.raises(IntegrityError), session.begin_nested():
+        session.add(appointment_in_box_b1("2026-12-17 13:45", status=AppointmentStatus.SCHEDULED))
+        session.flush()
+
+
 def test_r6_cancelled_appointments_do_not_hold_the_box(session: Session) -> None:
     session.add(appointment_in_box_b1("2026-12-17 10:00", status=AppointmentStatus.CANCELLED))
     session.flush()

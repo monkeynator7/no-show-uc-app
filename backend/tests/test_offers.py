@@ -18,6 +18,7 @@ from noshow_api.models import (
     AttendanceOutcome,
     AttendanceRecord,
     ReleasedSlot,
+    SlotOffer,
     WaitlistEntry,
 )
 from noshow_api.services import slots
@@ -155,3 +156,37 @@ def test_r7_counts_todays_no_shows_from_the_agenda(session: Session) -> None:
     with_today = no_show_counts(session, ["PAC-203"], now=at("2026-12-16 12:00"))
     before_it = no_show_counts(session, ["PAC-203"], now=at("2026-12-16 08:00"))
     assert with_today.get("PAC-203", 0) == before_it.get("PAC-203", 0) + 1
+
+
+def test_person_is_not_offered_two_slots_at_once(session: Session) -> None:
+    other = release(session, CARDIOLOGY_APPOINTMENT, "2026-12-17 08:00")
+    imported = session.scalars(
+        select(ReleasedSlot).where(ReleasedSlot.source_appointment_id == "CIT-0052")
+    ).one()
+    first = slots.offer_next(session, other.id, now=at("2026-12-17 08:00"))
+    second = slots.offer_next(session, imported.id, now=at("2026-12-17 08:00"))
+    assert first.waitlist_entry_id != second.waitlist_entry_id
+
+
+def test_waitlist_entry_cannot_be_booked_twice(session: Session) -> None:
+    """Regression: two secretaries offer different slots to the same person at the same time."""
+    slot_a = release(session, CARDIOLOGY_APPOINTMENT, "2026-12-17 08:00")
+    slot_b = session.scalars(
+        select(ReleasedSlot).where(ReleasedSlot.source_appointment_id == "CIT-0052")
+    ).one()
+    now = at("2026-12-17 08:00")
+    offer_a = slots.offer_next(session, slot_a.id, now=now)
+    # Simulates the race: both offers were created before either was answered.
+    offer_b = SlotOffer(
+        slot_id=slot_b.id, waitlist_entry_id=offer_a.waitlist_entry_id, offered_at=now
+    )
+    session.add(offer_b)
+    session.flush()
+
+    slots.respond(session, offer_a.id, OfferOutcome.ACCEPTED, now=now)
+
+    for outcome in (OfferOutcome.ACCEPTED, OfferOutcome.OPTED_OUT):
+        with pytest.raises(NotOnWaitlistError), session.begin_nested():
+            slots.respond(session, offer_b.id, outcome, now=now)
+    assert entry_of(session, offer_a.waitlist_entry_id).status is WaitlistStatus.SCHEDULED
+    slots.respond(session, offer_b.id, OfferOutcome.DECLINED, now=now)
