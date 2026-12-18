@@ -4,6 +4,9 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 import { ApiError } from './api/client'
 import App from './App'
+import { AgendaRoute } from './features/agenda/AgendaPage'
+import { DashboardPage } from './features/dashboard/DashboardPage'
+import { RemindersPage } from './features/reminders/RemindersPage'
 import './index.css'
 import { SessionProvider } from './lib/session'
 
@@ -17,7 +20,17 @@ const queryClient = new QueryClient({
   },
 })
 
-const router = createBrowserRouter([{ path: '*', element: <App /> }])
+const router = createBrowserRouter([
+  {
+    element: <App />,
+    children: [
+      { index: true, element: <AgendaRoute /> },
+      { path: 'recordatorios', element: <RemindersPage /> },
+      { path: 'panel', element: <DashboardPage /> },
+      { path: '*', element: <AgendaRoute /> },
+    ],
+  },
+])
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

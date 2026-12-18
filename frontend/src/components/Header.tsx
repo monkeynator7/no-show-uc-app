@@ -1,8 +1,15 @@
 import { LogOut } from 'lucide-react'
+import { NavLink } from 'react-router'
 import type { Schemas } from '../api/client'
 import { DemoClock } from '../features/demo/DemoClock'
 import { useSession } from '../lib/session'
 import { ModeToggle } from './ModeToggle'
+
+const NAV = [
+  ['/', 'Agenda'],
+  ['/recordatorios', 'Recordatorios'],
+  ['/panel', 'Panel de cupos'],
+] as const
 
 const ROLE_LABEL: Record<Schemas['StaffRole'], string> = { secretary: 'Secretaría', manager: 'Jefatura' }
 
@@ -13,7 +20,19 @@ export function Header({ staff }: { staff: Schemas['StaffOut'] }) {
       <div className="flex h-14 items-center gap-4 px-4 lg:px-6">
         <img src="/brand/uc-christus-wordmark.png" alt="UC Christus" width={124} height={14} className="h-3.5 w-auto" />
         <span aria-hidden className="h-6 w-px bg-brand-ink/30" />
-        <p className="text-[0.9375rem] font-semibold">Cupos que no se pierden</p>
+        <p className="hidden text-[0.9375rem] font-semibold xl:block">Cupos que no se pierden</p>
+        <nav aria-label="Secciones" className="flex h-full items-stretch gap-1">
+          {NAV.map(([to, label]) => (
+            <NavLink
+              key={to}
+              to={to}
+              end
+              className="flex items-center border-b-4 border-transparent px-3 pt-1 text-sm font-medium text-brand-ink/80 hover:text-brand-ink aria-[current=page]:border-brand-ink aria-[current=page]:text-brand-ink"
+            >
+              {label}
+            </NavLink>
+          ))}
+        </nav>
         <div className="ml-auto flex items-center gap-1">
           <DemoClock />
           <p className="hidden px-3 text-sm sm:block">

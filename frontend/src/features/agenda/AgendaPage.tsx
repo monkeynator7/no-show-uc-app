@@ -8,8 +8,13 @@ import { AppointmentPanel } from '../appointments/AppointmentPanel'
 import { ContactSheet } from '../contact/ContactSheet'
 import { SlotList } from '../slots/SlotList'
 import { SlotPanel } from '../slots/SlotPanel'
+import { useCurrentStaff } from '../../lib/useStaff'
 import { AgendaGrid } from './AgendaGrid'
 import { useAgendaUrl } from './selection'
+
+export function AgendaRoute() {
+  return <AgendaPage staff={useCurrentStaff()} />
+}
 
 export function AgendaPage({ staff }: { staff: Schemas['StaffOut'] }) {
   const clock = useClock()

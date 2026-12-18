@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from typing import Annotated
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, Header, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from noshow_api.clock import current_time
@@ -58,3 +58,29 @@ def ensure_same_center(staff: StaffUser, center_id: str) -> None:
 def require_demo_mode(settings: SettingsDep) -> None:
     if not settings.demo_mode:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not Found")
+
+
+MAX_RANGE = timedelta(days=366)
+
+
+def get_date_range(
+    now: NowDep,
+    from_date: Annotated[
+        date | None, Query(alias="from", description="Primer día, inclusive.")
+    ] = None,
+    to_date: Annotated[date | None, Query(alias="to", description="Último día, inclusive.")] = None,
+) -> tuple[date, date]:
+    """A range of clinic days; by default the current week, Monday to Sunday."""
+    monday = now.date() - timedelta(days=now.weekday())
+    start = from_date or monday
+    end = to_date or start + timedelta(days=6)
+    if end < start:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "La fecha final es anterior a la inicial."
+        )
+    if end - start > MAX_RANGE:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "El rango máximo es de un año.")
+    return start, end
+
+
+DateRange = Annotated[tuple[date, date], Depends(get_date_range)]

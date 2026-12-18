@@ -2,7 +2,15 @@ from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from noshow_api.api.errors import register_error_handlers
-from noshow_api.api.routes import appointments, demo, offers, patients, session, slots
+from noshow_api.api.routes import (
+    appointments,
+    demo,
+    offers,
+    patients,
+    reports,
+    session,
+    slots,
+)
 from noshow_api.config import get_settings
 
 
@@ -26,7 +34,7 @@ def create_app() -> FastAPI:
     register_error_handlers(app)
 
     api = APIRouter(prefix="/api")
-    for module in (session, appointments, slots, offers, patients, demo):
+    for module in (session, appointments, slots, offers, patients, reports, demo):
         api.include_router(module.router)
 
     @api.get("/health", tags=["sesión"], summary="Estado del servicio")

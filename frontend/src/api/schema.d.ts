@@ -214,6 +214,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Historial de ofertas
+         * @description Por fecha del cupo, de la más reciente a la más antigua. Paginación por cursor.
+         */
+        get: operations["list_offers_api_offers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/offers/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Historial de ofertas en CSV */
+        get: operations["export_offers_api_offers_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/offers/{offer_id}/response": {
         parameters: {
             query?: never;
@@ -279,6 +316,46 @@ export interface paths {
         put?: never;
         /** La persona pide salir de la lista de espera */
         post: operations["opt_out_api_waitlist__entry_id__opt_out_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A quién recordar primero
+         * @description Citas agendadas o confirmadas del día, ordenadas por riesgo de inasistencia (R7), luego sin confirmar, tasa de faltas en 6 meses y primera consulta. Por defecto, mañana.
+         */
+        get: operations["get_reminders_api_reminders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cupos liberados, recuperados y perdidos
+         * @description Por fecha del cupo. Por defecto, la semana (lunes a domingo) de hoy.
+         */
+        get: operations["get_dashboard_api_dashboard_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -508,6 +585,60 @@ export interface components {
             /** Contacts */
             contacts: components["schemas"]["ContactLogEntry"][];
         };
+        /** DashboardOut */
+        DashboardOut: {
+            /**
+             * From Date
+             * Format: date
+             */
+            from_date: string;
+            /**
+             * To Date
+             * Format: date
+             */
+            to_date: string;
+            /**
+             * Now
+             * Format: date-time
+             */
+            now: string;
+            totals: components["schemas"]["DashboardTotals"];
+            offers: components["schemas"]["OfferCounts"];
+            /** By Specialty */
+            by_specialty: components["schemas"]["SpecialtyBreakdown"][];
+        };
+        /** DashboardTotals */
+        DashboardTotals: {
+            /**
+             * Released
+             * @description Cupos liberados por cancelación con 60 min o más.
+             */
+            released: number;
+            /** Recovered */
+            recovered: number;
+            /**
+             * Open
+             * @description Liberados que aún se pueden recuperar.
+             */
+            open: number;
+            /**
+             * Unrecovered
+             * @description Liberados cuya hora pasó sin recuperarse.
+             */
+            unrecovered: number;
+            /** No Shows */
+            no_shows: number;
+            /**
+             * Late Cancellations
+             * @description Cancelaciones con menos de 60 min: no liberan.
+             */
+            late_cancellations: number;
+            /**
+             * Recovery Rate
+             * @description Recuperados sobre liberados; null sin datos.
+             */
+            recovery_rate: number | null;
+        };
         /** DemoClockIn */
         DemoClockIn: {
             /**
@@ -530,6 +661,52 @@ export interface components {
              * @description Código N°231 de consulta clínica.
              */
             consultation_type_code: number;
+        };
+        /** OfferCounts */
+        OfferCounts: {
+            /** Total */
+            total: number;
+            /** Accepted */
+            accepted: number;
+            /** Declined */
+            declined: number;
+            /** No Answer */
+            no_answer: number;
+            /** Opted Out */
+            opted_out: number;
+            /** Pending */
+            pending: number;
+        };
+        /** OfferHistoryPage */
+        OfferHistoryPage: {
+            /** Items */
+            items: components["schemas"]["OfferHistoryRow"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** OfferHistoryRow */
+        OfferHistoryRow: {
+            /** Offer Id */
+            offer_id: number;
+            /**
+             * Offered At
+             * Format: date-time
+             */
+            offered_at: string;
+            /** Offered By */
+            offered_by: string | null;
+            /** Slot Id */
+            slot_id: number;
+            /**
+             * Slot Starts At
+             * Format: date-time
+             */
+            slot_starts_at: string;
+            specialty: components["schemas"]["CodeName"];
+            professional: components["schemas"]["ProfessionalRef"];
+            response: components["schemas"]["OfferResponseOut"] | null;
+            patient: components["schemas"]["PatientRef"];
+            priority: components["schemas"]["Priority"];
         };
         /** OfferOut */
         OfferOut: {
@@ -591,6 +768,33 @@ export interface components {
             id: string;
             /** Full Name */
             full_name: string;
+        };
+        /**
+         * ReminderLevel
+         * @enum {string}
+         */
+        ReminderLevel: "high" | "medium" | "low";
+        /** ReminderOut */
+        ReminderOut: {
+            /** Rank */
+            rank: number;
+            level: components["schemas"]["ReminderLevel"];
+            /**
+             * Reasons
+             * @description Por qué está en este lugar, en el orden de la regla.
+             */
+            reasons: string[];
+            appointment: components["schemas"]["AppointmentOut"];
+        };
+        /** RemindersOut */
+        RemindersOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Items */
+            items: components["schemas"]["ReminderOut"][];
         };
         /** RespondIn */
         RespondIn: {
@@ -688,6 +892,22 @@ export interface components {
          * @enum {string}
          */
         SlotStatus: "open" | "recovered";
+        /** SpecialtyBreakdown */
+        SpecialtyBreakdown: {
+            specialty: components["schemas"]["CodeName"];
+            /** Released */
+            released: number;
+            /** Recovered */
+            recovered: number;
+            /** Open */
+            open: number;
+            /** Unrecovered */
+            unrecovered: number;
+            /** No Shows */
+            no_shows: number;
+            /** Late Cancellations */
+            late_cancellations: number;
+        };
         /** StaffOut */
         StaffOut: {
             /** Id */
@@ -1145,6 +1365,86 @@ export interface operations {
             };
         };
     };
+    list_offers_api_offers_get: {
+        parameters: {
+            query?: {
+                /** @description Filtra por respuesta; `pending` son las que esperan respuesta. */
+                outcome?: components["schemas"]["OfferOutcome"] | "pending" | null;
+                limit?: number;
+                cursor?: string | null;
+                /** @description Primer día, inclusive. */
+                from?: string | null;
+                /** @description Último día, inclusive. */
+                to?: string | null;
+            };
+            header?: {
+                /** @description Usuaria elegida en la pantalla de inicio. */
+                "X-Staff-Id"?: number | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferHistoryPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_offers_api_offers_export_get: {
+        parameters: {
+            query?: {
+                /** @description Filtra por respuesta; `pending` son las que esperan respuesta. */
+                outcome?: components["schemas"]["OfferOutcome"] | "pending" | null;
+                /** @description Primer día, inclusive. */
+                from?: string | null;
+                /** @description Último día, inclusive. */
+                to?: string | null;
+            };
+            header?: {
+                /** @description Usuaria elegida en la pantalla de inicio. */
+                "X-Staff-Id"?: number | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     respond_api_offers__offer_id__response_post: {
         parameters: {
             query?: never;
@@ -1273,6 +1573,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WaitlistEntryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_reminders_api_reminders_get: {
+        parameters: {
+            query?: {
+                date?: string | null;
+            };
+            header?: {
+                /** @description Usuaria elegida en la pantalla de inicio. */
+                "X-Staff-Id"?: number | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemindersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_dashboard_api_dashboard_get: {
+        parameters: {
+            query?: {
+                /** @description Primer día, inclusive. */
+                from?: string | null;
+                /** @description Último día, inclusive. */
+                to?: string | null;
+            };
+            header?: {
+                /** @description Usuaria elegida en la pantalla de inicio. */
+                "X-Staff-Id"?: number | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardOut"];
                 };
             };
             /** @description Validation Error */

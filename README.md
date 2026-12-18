@@ -4,7 +4,8 @@ Herramienta para que la secretaria de un centro médico ambulatorio gestione la 
 registre asistencia y ofrezca cada cupo liberado a la persona correcta de la lista de espera.
 
 > **Estado:** en construcción. Listo: modelo de datos, reglas R1–R7, API HTTP, interfaz de la
-> secretaria y pruebas. Pendiente: recordatorios, panel de la jefa, despliegue y este README completo.
+> secretaria, recordatorios priorizados por riesgo, panel de la jefa y pruebas. Pendiente:
+> despliegue y este README completo.
 
 Todos los datos son **100 % ficticios** (ver `backend/seed_data/`). Los nombres y teléfonos de
 pacientes no venían en los archivos: se generan de forma determinística y no existen.
@@ -43,10 +44,19 @@ OpenAPI de la API (`frontend/src/api/schema.d.ts`), así el front no puede pedir
   y pasan a la siguiente (R5). *Sale de lista de espera* pide confirmación. Debajo, el registro de
   ofertas, que no se edita.
 - **Hoja de contacto:** listas de espera del paciente y cada llamada que se le hizo.
+- **Recordatorios:** las citas de mañana (o del día que se elija) en el orden en que conviene
+  llamar, agrupadas en *Recordar primero*, *Después* y *Al final*, cada una con el motivo de su
+  lugar. Se registra *Confirmó* desde la lista. Si una persona tiene varias citas ese día, las
+  siguientes remiten a la primera: una sola llamada.
+- **Panel de cupos (jefa):** por defecto la semana en curso. Cupos recuperados de los liberados,
+  los que aún se pueden recuperar y las horas perdidas; un gráfico por especialidad de qué pasó
+  con cada hora (recuperada, por recuperar, liberada sin recuperar, no asistió, cancelación
+  tardía) con su tabla de detalle; y el historial de ofertas con filtro por respuesta, paginado
+  y descargable en CSV. La jefa entra directo a esta pantalla.
 - **Hora simulada:** en modo demo, el reloj del encabezado permite mover el “ahora” y restablecer
   los datos.
 
-Lo que está seleccionado vive en la URL (`?fecha=…&cupo=…&paciente=…`), así se puede recargar o
+Lo que está seleccionado vive en la URL (`?fecha=…&cupo=…&paciente=…`, `/panel?desde=…&hasta=…`), así se puede recargar o
 compartir. Modo claro y oscuro (sigue al sistema y se puede cambiar). Contraste AA verificado en
 ambos modos, foco visible, avisos con `aria-live` y controles de al menos 32 px (40 px los principales).
 
@@ -69,6 +79,10 @@ Solo las secretarias registran acciones; la jefa solo lee. Cada usuaria ve su pr
 | Citar de 0 | `POST /api/slots/{id}/appointments` |
 | Hoja de contacto | `GET /api/patients/{id}/contact-log` |
 | Salir de la lista de espera | `POST /api/waitlist/{id}/opt-out` |
+| Recordatorios priorizados por riesgo (por defecto, mañana) | `GET /api/reminders?date=` |
+| Panel: liberados, recuperados y perdidos, por especialidad | `GET /api/dashboard?from=&to=` |
+| Historial de ofertas, del más reciente al más antiguo | `GET /api/offers?from=&to=&outcome=&cursor=` |
+| Historial de ofertas en CSV (UTF-8 con BOM, abre bien en Excel) | `GET /api/offers/export?from=&to=&outcome=` |
 | Demo: hora simulada y reinicio de datos | `PUT /api/demo/clock`, `POST /api/demo/reset` |
 
 Los errores de negocio responden `409` con `{"detail": "<mensaje en español>", "code": "..."}`.
@@ -86,6 +100,38 @@ demo se puede mover para probar los casos (por ejemplo, cancelar 30 minutos ante
 | R5 registro de ofertas | tablas `slot_offers` y `offer_responses`, solo inserción (trigger en la migración) |
 | R6 un box, una cita | restricción de exclusión `ex_appointments_box_overlap` en PostgreSQL |
 | R7 riesgo de inasistencia | `services/risk.py` (≥ 2 en 90 días, historial + agenda) |
+
+## Recordatorios: cómo se calcula el riesgo
+
+El spec deja abierta la pregunta de cómo calcular el riesgo. La respuesta usa solo lo que ya está
+en la hoja de vida del paciente (historial importado más la agenda), sin modelos opacos, para que
+la secretaria pueda explicar el orden:
+
+1. **Riesgo de inasistencia (R7):** 2 o más faltas en los últimos 90 días. Va primero.
+2. **Sin confirmar** antes que confirmada.
+3. **Tasa de faltas en 6 meses** (faltas sobre citas con resultado), de mayor a menor.
+4. **Primera consulta** antes que control: no hay historial con ese equipo.
+5. **Hora de la cita**, la más temprana primero.
+
+El nivel es *alto* con R7; *medio* si faltó alguna vez en 6 meses o es primera consulta sin
+confirmar; *bajo* en el resto. La regla vive en `backend/src/noshow_api/domain/reminders.py`,
+sin base de datos, y sus pruebas en `backend/tests/test_reports.py`.
+
+## Panel de la jefa: qué cuenta cada número
+
+Todo se cuenta por la fecha de la cita o del cupo, en hora de Chile, y en la base de datos
+(`count(...) FILTER`), no en el navegador.
+
+- **Liberados:** cancelaciones con 60 minutos o más de anticipación (R2).
+- **Recuperados:** liberados que terminaron en una cita nueva.
+- **Por recuperar:** liberados abiertos con hora futura. **Sin recuperar:** abiertos cuya hora ya pasó.
+- **Cancelación tardía:** cancelación sin cupo liberado (menos de 60 minutos): esa hora se perdió.
+- **Horas perdidas:** no asistió + cancelación tardía + liberado sin recuperar.
+- **Ofertas:** cada llamada registrada, por respuesta, más las que esperan respuesta.
+
+Los colores del gráfico son las cinco primeras series de una paleta validada para daltonismo
+(deuteranopía, protanopía y tritanopía) en modo claro y oscuro; como en modo claro algunas quedan
+bajo 3:1 de contraste, la tabla de detalle repite cada número y cada segmento tiene su etiqueta.
 
 ## Decisiones
 

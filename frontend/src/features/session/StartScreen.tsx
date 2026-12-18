@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react'
+import { useNavigate } from 'react-router'
 import { useStaff } from '../../api/hooks'
 import { ErrorState, Skeleton } from '../../components/ui'
 import { ModeToggle } from '../../components/ModeToggle'
@@ -12,6 +13,7 @@ const ROLE_HINT = {
 export function StartScreen() {
   const staff = useStaff()
   const { signIn } = useSession()
+  const navigate = useNavigate()
   return (
     <div className="flex min-h-dvh flex-col bg-paper-2">
       <header className="border-b-4 border-brand-line bg-brand text-brand-ink [&_:focus-visible]:outline-brand-ink">
@@ -38,7 +40,11 @@ export function StartScreen() {
               <button
                 key={s.id}
                 type="button"
-                onClick={() => signIn(s)}
+                onClick={() => {
+                  signIn(s)
+                  // The manager's question is the dashboard; the secretary works from the agenda.
+                  navigate(s.role === 'manager' ? '/panel' : '/')
+                }}
                 className="group flex min-h-16 cursor-pointer items-center gap-3 rounded-[var(--radius-control)] border border-rule bg-paper px-4 py-3 text-left hover:border-accent hover:bg-accent-soft"
               >
                 <span className="flex-1">

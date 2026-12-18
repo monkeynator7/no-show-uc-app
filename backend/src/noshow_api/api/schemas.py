@@ -8,6 +8,7 @@ from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field
 
 from noshow_api.config import CLINIC_TZ
 from noshow_api.domain.appointments import AppointmentStatus
+from noshow_api.domain.reminders import ReminderLevel
 from noshow_api.domain.waitlist import OfferOutcome, Priority, SlotStatus, WaitlistStatus
 from noshow_api.models import AppointmentSource, StaffRole
 
@@ -209,6 +210,69 @@ class ContactLogOut(Schema):
     patient: AgendaPatient
     waitlist: list[WaitlistEntryOut]
     contacts: list[ContactLogEntry]
+
+
+# --- Reminders and manager dashboard -------------------------------------------------------
+
+
+class ReminderOut(Schema):
+    rank: int
+    level: ReminderLevel
+    reasons: list[str] = Field(description="Por qué está en este lugar, en el orden de la regla.")
+    appointment: AppointmentOut
+
+
+class RemindersOut(Schema):
+    date: date
+    items: list[ReminderOut]
+
+
+class DashboardTotals(Schema):
+    released: int = Field(description="Cupos liberados por cancelación con 60 min o más.")
+    recovered: int
+    open: int = Field(description="Liberados que aún se pueden recuperar.")
+    unrecovered: int = Field(description="Liberados cuya hora pasó sin recuperarse.")
+    no_shows: int
+    late_cancellations: int = Field(description="Cancelaciones con menos de 60 min: no liberan.")
+    recovery_rate: float | None = Field(description="Recuperados sobre liberados; null sin datos.")
+
+
+class OfferCounts(Schema):
+    total: int
+    accepted: int
+    declined: int
+    no_answer: int
+    opted_out: int
+    pending: int
+
+
+class SpecialtyBreakdown(Schema):
+    specialty: CodeName
+    released: int
+    recovered: int
+    open: int
+    unrecovered: int
+    no_shows: int
+    late_cancellations: int
+
+
+class DashboardOut(Schema):
+    from_date: date
+    to_date: date
+    now: ClinicDatetime
+    totals: DashboardTotals
+    offers: OfferCounts
+    by_specialty: list[SpecialtyBreakdown]
+
+
+class OfferHistoryRow(ContactLogEntry):
+    patient: PatientRef
+    priority: Priority
+
+
+class OfferHistoryPage(Schema):
+    items: list[OfferHistoryRow]
+    next_cursor: str | None
 
 
 class DemoClockIn(Schema):

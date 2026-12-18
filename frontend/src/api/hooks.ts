@@ -11,6 +11,10 @@ export const keys = {
   candidates: (id: number, cursor: string | null) => ['candidates', id, cursor] as const,
   contactLog: (patientId: string) => ['contact-log', patientId] as const,
   patients: (q: string) => ['patients', q] as const,
+  reminders: (day: string) => ['reminders', day] as const,
+  dashboard: (from: string, to: string) => ['dashboard', from, to] as const,
+  offerHistory: (from: string, to: string, outcome: string, cursor: string | null) =>
+    ['offer-history', from, to, outcome, cursor] as const,
 }
 
 export function useStaff() {
@@ -90,12 +94,61 @@ export function usePatientSearch(q: string) {
   })
 }
 
+export function useReminders(day: string | null) {
+  return useQuery({
+    queryKey: keys.reminders(day ?? ''),
+    queryFn: () => unwrap(api.GET('/api/reminders', { params: { query: { date: day } } })),
+    enabled: day !== null,
+    placeholderData: keepPreviousData,
+  })
+}
+
+/** Without dates the API uses the current week. */
+export function useDashboard(from: string | null, to: string | null) {
+  return useQuery({
+    queryKey: keys.dashboard(from ?? '', to ?? ''),
+    queryFn: () => unwrap(api.GET('/api/dashboard', { params: { query: { from, to } } })),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export type OutcomeFilter = Schemas['OfferOutcome'] | 'pending' | ''
+
+export function useOfferHistory(from: string | null, to: string | null, outcome: OutcomeFilter, cursor: string | null) {
+  return useQuery({
+    queryKey: keys.offerHistory(from ?? '', to ?? '', outcome, cursor),
+    queryFn: () =>
+      unwrap(
+        api.GET('/api/offers', {
+          params: { query: { from, to, outcome: outcome || undefined, cursor, limit: 10 } },
+        }),
+      ),
+    placeholderData: keepPreviousData,
+  })
+}
+
+/** The CSV goes through fetch (not a link) because the API needs the staff header. */
+export async function downloadOffersCsv(from: string, to: string, outcome: OutcomeFilter): Promise<void> {
+  const blob = await unwrap(
+    api.GET('/api/offers/export', {
+      params: { query: { from, to, outcome: outcome || undefined } },
+      parseAs: 'blob',
+    }),
+  )
+  const href = URL.createObjectURL(blob as Blob)
+  const link = document.createElement('a')
+  link.href = href
+  link.download = `ofertas_${from.replaceAll('-', '')}_${to.replaceAll('-', '')}.csv`
+  link.click()
+  URL.revokeObjectURL(href)
+}
+
 /** After any change, everything that shows schedule or slot state is refetched. */
 function useInvalidateSchedule() {
   const client = useQueryClient()
   return () =>
     Promise.all(
-      ['agenda', 'appointment', 'slots', 'slot', 'candidates', 'contact-log'].map((k) =>
+      ['agenda', 'appointment', 'slots', 'slot', 'candidates', 'contact-log', 'reminders', 'dashboard', 'offer-history'].map((k) =>
         client.invalidateQueries({ queryKey: [k] }),
       ),
     )
