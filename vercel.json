@@ -6,7 +6,7 @@
     },
     "api": {
       "root": "backend/",
-      "entrypoint": "noshow_api.main:app"
+      "entrypoint": "src/noshow_api/main.py"
     }
   },
   "rewrites": [
