@@ -3,9 +3,12 @@
 Herramienta para que la secretaria de un centro médico ambulatorio gestione la agenda del día,
 registre asistencia y ofrezca cada cupo liberado a la persona correcta de la lista de espera.
 
+**Demo:** <https://no-show-uc-app.vercel.app> (hora simulada fija en el 16-12-2026 12:00; el
+reloj del encabezado permite moverla y restablecer los datos).
+
 > **Estado:** en construcción. Listo: modelo de datos, reglas R1–R7, API HTTP, interfaz de la
-> secretaria, recordatorios priorizados por riesgo, panel de la jefa y pruebas. Pendiente:
-> despliegue y este README completo.
+> secretaria, recordatorios priorizados por riesgo, panel de la jefa, pruebas y despliegue.
+> Pendiente: este README completo.
 
 Todos los datos son **100 % ficticios** (ver `backend/src/noshow_api/seed_data/`). Los nombres y teléfonos de
 pacientes no venían en los archivos: se generan de forma determinística y no existen.
@@ -132,6 +135,32 @@ Todo se cuenta por la fecha de la cita o del cupo, en hora de Chile, y en la bas
 Los colores del gráfico son las cinco primeras series de una paleta validada para daltonismo
 (deuteranopía, protanopía y tritanopía) en modo claro y oscuro; como en modo claro algunas quedan
 bajo 3:1 de contraste, la tabla de detalle repite cada número y cada segmento tiene su etiqueta.
+
+## Despliegue
+
+Un solo proyecto en **Vercel** con dos servicios (`vercel.json`): la app de Vite (`frontend/`) y
+la API FastAPI (`backend/`, como Vercel Function). `/api/*` va a la API y el resto a la app, así
+el navegador habla con un solo origen y no hace falta CORS. Cada push a `main` despliega solo.
+
+La base es **Neon** (PostgreSQL 18 serverless, `us-east-1`, la misma región de las funciones).
+La API se conecta al endpoint con pooler (PgBouncer en modo transacción); por eso psycopg no usa
+prepared statements en ese host y las conexiones inactivas se reciclan (`backend/src/noshow_api/db.py`).
+
+Variables del proyecto en Vercel:
+
+| Variable | Valor |
+|---|---|
+| `DATABASE_URL` | URL con pooler de Neon (sensible) |
+| `APP_NOW` | `2026-12-16T12:00:00-03:00`, la fecha de referencia del desafío |
+| `DEMO_MODE` | `true`: habilita mover la hora y restablecer los datos |
+
+Las migraciones y los datos se cargan desde una máquina con la URL directa (sin pooler):
+
+```bash
+cd backend
+DATABASE_URL="<url directa de Neon>" uv run alembic upgrade head
+DATABASE_URL="<url directa de Neon>" uv run python -m noshow_api.seed
+```
 
 ## Decisiones
 
