@@ -30,7 +30,8 @@ traían nombres ni teléfonos de pacientes: se generan de forma determinística 
 La hora del sistema está fija en la fecha de referencia del desafío, **miércoles 16-12-2026 a las
 12:00**. Los cupos que todavía se pueden recuperar están en la agenda de mañana.
 
-1. Entrar como **Paula Ibarra** (secretaria).
+1. En la pantalla inicial cada persona aparece con su rol. Entrar como **Paula Ibarra**,
+   secretaria de admisión.
 2. Ir al **jueves 17 de diciembre** con la flecha de la agenda.
 3. Abrir la cita de las 10:00 de Cardiología (Dr(a). Francisca Fuentes) y **cancelarla**. Faltan
    más de 60 minutos, así que el cupo se libera (R2) y se abre la lista de espera.
@@ -38,7 +39,8 @@ La hora del sistema está fija en la fecha de referencia del desafío, **miérco
    antigua (R3, el caso CA1). **Ofrecer el cupo** y registrar *Rechaza atención*: pasa a la
    siguiente persona y las dos ofertas quedan en el registro (R5, CA2).
 5. Registrar *Aceptó* con alguien: se crea la cita nueva en ese mismo box.
-6. Entrar como **Marcela Vidal** (jefa): el **Panel de cupos** ya cuenta ese cupo recuperado.
+6. Salir y entrar como **Marcela Vidal**, jefa del centro: el **Panel de cupos**, que solo ella
+   ve, ya cuenta ese cupo recuperado.
 
 Para el caso CA3, mover la hora con el reloj del encabezado a las 09:35 del 17-12 y cancelar una
 cita de las 10:00: el sistema avisa que el cupo no se libera. El mismo reloj tiene **Restablecer
@@ -98,7 +100,9 @@ quedaron desactualizados.
 - **Panel de cupos:** por defecto la semana en curso. Cupos recuperados de los liberados, los que
   todavía se pueden recuperar y las horas perdidas; un gráfico por especialidad de qué pasó con
   cada hora, con su tabla de detalle; y el historial de ofertas, filtrable por respuesta, paginado
-  y descargable en CSV. La jefa solo lee: no puede cambiar citas ni ofertas.
+  y descargable en CSV. El panel es solo de la jefa (la historia 5 del desafío): la secretaria
+  no lo ve en el menú y la API le responde 403. A la vez, la jefa solo lee: puede ver la agenda y
+  los recordatorios, pero no cambiar citas ni ofertas.
 
 ### Detalles de interfaz
 
@@ -115,7 +119,8 @@ quedaron desactualizados.
 
 Documentación interactiva en `/api/docs`. Para entrar se elige una usuaria con `GET /api/staff` y
 se envía su id en el header `X-Staff-Id` (el login real está fuera de alcance). Solo las
-secretarias registran acciones y cada usuaria ve su propio centro.
+secretarias registran acciones, solo la jefa ve el panel y el historial de ofertas, y cada usuaria
+ve su propio centro.
 
 | Flujo | Endpoint |
 |---|---|
@@ -129,9 +134,9 @@ secretarias registran acciones y cada usuaria ve su propio centro.
 | Hoja de contacto | `GET /api/patients/{id}/contact-log` |
 | Salir de la lista de espera | `POST /api/waitlist/{id}/opt-out` |
 | Recordatorios priorizados (por defecto, mañana) | `GET /api/reminders?date=` |
-| Panel: liberados, recuperados y perdidos | `GET /api/dashboard?from=&to=` |
-| Historial de ofertas | `GET /api/offers?from=&to=&outcome=&cursor=` |
-| Historial de ofertas en CSV (UTF-8 con BOM, abre bien en Excel) | `GET /api/offers/export?from=&to=&outcome=` |
+| Panel: liberados, recuperados y perdidos (jefa) | `GET /api/dashboard?from=&to=` |
+| Historial de ofertas (jefa) | `GET /api/offers?from=&to=&outcome=&cursor=` |
+| Historial de ofertas en CSV (jefa; UTF-8 con BOM, abre bien en Excel) | `GET /api/offers/export?from=&to=&outcome=` |
 | Demo: hora simulada y reinicio de datos | `PUT /api/demo/clock`, `POST /api/demo/reset` |
 
 Los errores de negocio responden `409` con `{"detail": "<mensaje en español>", "code": "..."}`,

@@ -3,8 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Schemas } from '../../api/client'
 import { mockApi } from '../../test/api'
-import { json, MANAGER, renderPage } from '../../test/render'
-import { DashboardPage } from './DashboardPage'
+import { createMemoryRouter, Outlet, RouterProvider } from 'react-router'
+import { json, MANAGER, renderPage, renderWithQuery, SECRETARY } from '../../test/render'
+import { DashboardPage, DashboardRoute } from './DashboardPage'
 
 const dashboard: Schemas['DashboardOut'] = {
   from_date: '2026-12-14',
@@ -92,5 +93,28 @@ describe('DashboardPage', () => {
     expect(exportUrl.searchParams.get('from')).toBe('2026-12-14')
     expect(exportUrl.searchParams.get('to')).toBe('2026-12-20')
     expect(createUrl).toHaveBeenCalled()
+  })
+})
+
+describe('DashboardRoute', () => {
+  it('sends a secretary back to the agenda without asking for the panel', async () => {
+    const requests = setup()
+    const router = createMemoryRouter(
+      [
+        {
+          element: <Outlet context={SECRETARY} />,
+          children: [
+            { path: '/', element: <p>Agenda</p> },
+            { path: '/panel', element: <DashboardRoute /> },
+          ],
+        },
+      ],
+      { initialEntries: ['/panel'] },
+    )
+    renderWithQuery(<RouterProvider router={router} />)
+
+    expect(await screen.findByText('Agenda')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/')
+    expect(requests.some((u) => u.pathname === '/api/dashboard')).toBe(false)
   })
 })

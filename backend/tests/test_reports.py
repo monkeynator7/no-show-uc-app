@@ -279,3 +279,10 @@ def test_offer_times_are_clinic_time(client: TestClient) -> None:
     row = client.get("/api/offers", params=WEEK, headers=MANAGER).json()["items"][0]
     offered = datetime.fromisoformat(row["offered_at"])
     assert offered.utcoffset() == timedelta(hours=-3)
+
+
+@pytest.mark.parametrize("path", ["/api/dashboard", "/api/offers", "/api/offers/export"])
+def test_panel_is_only_for_the_manager(client: TestClient, path: str) -> None:
+    response = client.get(path, params=WEEK, headers=SECRETARY)
+    assert response.status_code == 403
+    assert response.json()["detail"] == "El panel de cupos es solo para la jefa del centro."

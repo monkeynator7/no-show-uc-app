@@ -1,13 +1,21 @@
-import { useSearchParams } from 'react-router'
+import { Navigate, useSearchParams } from 'react-router'
 import { useDashboard } from '../../api/hooks'
 import { Button, EmptyState, ErrorState, Skeleton } from '../../components/ui'
 import { formatDay } from '../../lib/format'
+import { canSeePanel } from '../../lib/roles'
+import { useCurrentStaff } from '../../lib/useStaff'
 import { LossChart } from './LossChart'
 import { OfferHistory } from './OfferHistory'
 
 type Data = NonNullable<ReturnType<typeof useDashboard>['data']>
 
 const percent = new Intl.NumberFormat('es-CL', { style: 'percent', maximumFractionDigits: 0 })
+
+/** Only the manager reaches the panel; anyone else lands on the agenda. */
+export function DashboardRoute() {
+  const staff = useCurrentStaff()
+  return canSeePanel(staff.role) ? <DashboardPage /> : <Navigate to="/" replace />
+}
 
 /** The manager's question: how many slots came back, and where are hours being lost. */
 export function DashboardPage() {

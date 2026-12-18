@@ -50,6 +50,17 @@ def require_secretary(staff: CurrentStaff) -> StaffUser:
 Secretary = Annotated[StaffUser, Depends(require_secretary)]
 
 
+def require_manager(staff: CurrentStaff) -> StaffUser:
+    if staff.role is not StaffRole.MANAGER:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "El panel de cupos es solo para la jefa del centro."
+        )
+    return staff
+
+
+Manager = Annotated[StaffUser, Depends(require_manager)]
+
+
 def ensure_same_center(staff: StaffUser, center_id: str) -> None:
     if staff.center_id != center_id:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Esta cita pertenece a otro centro.")

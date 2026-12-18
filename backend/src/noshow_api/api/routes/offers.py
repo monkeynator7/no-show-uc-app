@@ -8,8 +8,8 @@ from fastapi.responses import StreamingResponse
 
 from noshow_api.api import queries, reports
 from noshow_api.api.deps import (
-    CurrentStaff,
     DateRange,
+    Manager,
     NowDep,
     Secretary,
     SessionDep,
@@ -32,11 +32,14 @@ OutcomeQuery = Annotated[
 @router.get(
     "",
     summary="Historial de ofertas",
-    description="Por fecha del cupo, de la más reciente a la más antigua. Paginación por cursor.",
+    description=(
+        "Por fecha del cupo, de la más reciente a la más antigua. Paginación por cursor. "
+        "Solo la jefa del centro."
+    ),
 )
 def list_offers(
     session: SessionDep,
-    staff: CurrentStaff,
+    staff: Manager,
     days: DateRange,
     outcome: OutcomeQuery = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
@@ -59,11 +62,12 @@ def list_offers(
 @router.get(
     "/export",
     summary="Historial de ofertas en CSV",
+    description="Solo la jefa del centro.",
     response_class=StreamingResponse,
     responses={200: {"content": {"text/csv": {}}}},
 )
 def export_offers(
-    session: SessionDep, staff: CurrentStaff, days: DateRange, outcome: OutcomeQuery = None
+    session: SessionDep, staff: Manager, days: DateRange, outcome: OutcomeQuery = None
 ) -> StreamingResponse:
     rows = list(
         reports.offer_history_csv(

@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router'
 import { useStaff } from '../../api/hooks'
 import { ErrorState, Skeleton } from '../../components/ui'
 import { ModeToggle } from '../../components/ModeToggle'
+import { ROLE_LABEL } from '../../lib/roles'
 import { useSession } from '../../lib/session'
 
 const ROLE_HINT = {
   secretary: 'Agenda del día, cancelaciones y lista de espera',
-  manager: 'Solo lectura: agenda y cupos recuperados',
+  manager: 'Panel de cupos recuperados; agenda solo lectura',
 } as const
 
 export function StartScreen() {
@@ -49,6 +50,7 @@ export function StartScreen() {
               >
                 <span className="flex-1">
                   <span className="block font-medium text-ink">{s.full_name}</span>
+                  <span className="block text-sm font-medium text-accent">{ROLE_LABEL[s.role]}</span>
                   <span className="block text-sm text-muted">{ROLE_HINT[s.role]}</span>
                 </span>
                 <ArrowRight aria-hidden className="size-5 text-muted group-hover:text-accent" />

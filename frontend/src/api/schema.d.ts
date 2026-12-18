@@ -223,7 +223,7 @@ export interface paths {
         };
         /**
          * Historial de ofertas
-         * @description Por fecha del cupo, de la más reciente a la más antigua. Paginación por cursor.
+         * @description Por fecha del cupo, de la más reciente a la más antigua. Paginación por cursor. Solo la jefa del centro.
          */
         get: operations["list_offers_api_offers_get"];
         put?: never;
@@ -241,7 +241,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Historial de ofertas en CSV */
+        /**
+         * Historial de ofertas en CSV
+         * @description Solo la jefa del centro.
+         */
         get: operations["export_offers_api_offers_export_get"];
         put?: never;
         post?: never;
@@ -351,7 +354,7 @@ export interface paths {
         };
         /**
          * Cupos liberados, recuperados y perdidos
-         * @description Por fecha del cupo. Por defecto, la semana (lunes a domingo) de hoy.
+         * @description Por fecha del cupo. Por defecto, la semana (lunes a domingo) de hoy. Solo la jefa del centro.
          */
         get: operations["get_dashboard_api_dashboard_get"];
         put?: never;

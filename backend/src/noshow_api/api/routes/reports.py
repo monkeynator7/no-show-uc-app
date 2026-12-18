@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from noshow_api.api import reports
-from noshow_api.api.deps import CurrentStaff, DateRange, NowDep, SessionDep
+from noshow_api.api.deps import CurrentStaff, DateRange, Manager, NowDep, SessionDep
 from noshow_api.api.schemas import DashboardOut, RemindersOut
 
 router = APIRouter(tags=["jefatura y recordatorios"])
@@ -32,10 +32,13 @@ def get_reminders(
 @router.get(
     "/dashboard",
     summary="Cupos liberados, recuperados y perdidos",
-    description="Por fecha del cupo. Por defecto, la semana (lunes a domingo) de hoy.",
+    description=(
+        "Por fecha del cupo. Por defecto, la semana (lunes a domingo) de hoy. "
+        "Solo la jefa del centro."
+    ),
 )
 def get_dashboard(
-    session: SessionDep, staff: CurrentStaff, now: NowDep, days: DateRange
+    session: SessionDep, staff: Manager, now: NowDep, days: DateRange
 ) -> DashboardOut:
     return reports.dashboard(
         session, center_id=staff.center_id, from_date=days[0], to_date=days[1], now=now

@@ -2,16 +2,15 @@ import { LogOut } from 'lucide-react'
 import { NavLink } from 'react-router'
 import type { Schemas } from '../api/client'
 import { DemoClock } from '../features/demo/DemoClock'
+import { canSeePanel, ROLE_LABEL } from '../lib/roles'
 import { useSession } from '../lib/session'
 import { ModeToggle } from './ModeToggle'
 
 const NAV = [
   ['/', 'Agenda'],
   ['/recordatorios', 'Recordatorios'],
-  ['/panel', 'Panel de cupos'],
 ] as const
-
-const ROLE_LABEL: Record<Schemas['StaffRole'], string> = { secretary: 'Secretaría', manager: 'Jefatura' }
+const PANEL = ['/panel', 'Panel de cupos'] as const
 
 export function Header({ staff }: { staff: Schemas['StaffOut'] }) {
   const { signOut } = useSession()
@@ -22,7 +21,7 @@ export function Header({ staff }: { staff: Schemas['StaffOut'] }) {
         <span aria-hidden className="h-6 w-px bg-brand-ink/30" />
         <p className="hidden text-[0.9375rem] font-semibold xl:block">Cupos que no se pierden</p>
         <nav aria-label="Secciones" className="flex h-full items-stretch gap-1">
-          {NAV.map(([to, label]) => (
+          {(canSeePanel(staff.role) ? [...NAV, PANEL] : NAV).map(([to, label]) => (
             <NavLink
               key={to}
               to={to}
