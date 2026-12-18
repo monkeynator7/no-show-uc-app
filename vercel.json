@@ -20,7 +20,7 @@
       "source": "/(recordatorios|panel)",
       "destination": {
         "service": "web",
-        "path": "/index.html"
+        "path": "/"
       }
     },
     {
