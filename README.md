@@ -7,7 +7,7 @@ registre asistencia y ofrezca cada cupo liberado a la persona correcta de la lis
 > secretaria, recordatorios priorizados por riesgo, panel de la jefa y pruebas. Pendiente:
 > despliegue y este README completo.
 
-Todos los datos son **100 % ficticios** (ver `backend/seed_data/`). Los nombres y teléfonos de
+Todos los datos son **100 % ficticios** (ver `backend/src/noshow_api/seed_data/`). Los nombres y teléfonos de
 pacientes no venían en los archivos: se generan de forma determinística y no existen.
 
 ## Requisitos
@@ -64,7 +64,7 @@ El logo de UC Christus en el encabezado es material de la marca, usado solo para
 
 ## API
 
-Documentación interactiva en `/docs` (OpenAPI). Para entrar se elige una usuaria con
+Documentación interactiva en `/api/docs` (OpenAPI). Para entrar se elige una usuaria con
 `GET /api/staff` y se envía su id en el header `X-Staff-Id` (el login real está fuera de alcance).
 Solo las secretarias registran acciones; la jefa solo lee. Cada usuaria ve su propio centro.
 

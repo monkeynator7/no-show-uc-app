@@ -36,7 +36,8 @@ from noshow_api.models import (
     WaitlistEntry,
 )
 
-SEED_DIR = Path(__file__).resolve().parents[2] / "seed_data"
+# Shipped inside the package so the demo reset finds it wherever the package is installed.
+SEED_DIR = Path(__file__).resolve().parent / "seed_data"
 
 # The challenge data's "current moment": appointments before it already happened.
 REFERENCE_NOW = datetime(2026, 12, 16, 12, 0, tzinfo=CLINIC_TZ)

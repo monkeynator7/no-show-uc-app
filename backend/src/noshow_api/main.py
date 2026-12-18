@@ -19,6 +19,10 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="No-show: cupos que no se pierden",
         version="0.1.0",
+        # Under /api so one route serves the whole backend, locally (Vite proxy) and on Vercel.
+        docs_url="/api/docs",
+        openapi_url="/api/openapi.json",
+        redoc_url=None,
         description=(
             "API para la agenda ambulatoria: registrar asistencia y ofrecer cada cupo liberado "
             "a la persona correcta de la lista de espera. Datos 100 % ficticios.\n\n"

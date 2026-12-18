@@ -1,6 +1,6 @@
 from collections.abc import Iterator
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, make_url
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -8,7 +8,16 @@ from noshow_api.config import get_settings
 
 
 def make_engine(url: str) -> Engine:
-    return create_engine(url, pool_pre_ping=True)
+    # A PgBouncer endpoint in transaction mode (Neon's "-pooler" host) hands each transaction to
+    # any server connection, so psycopg must not keep server-side prepared statements.
+    pooled = "-pooler" in (make_url(url).host or "")
+    return create_engine(
+        url,
+        pool_pre_ping=True,
+        # Serverless databases close idle connections; recycle before they go stale.
+        pool_recycle=300,
+        connect_args={"prepare_threshold": None} if pooled else {},
+    )
 
 
 engine = make_engine(get_settings().database_url)

@@ -19,6 +19,15 @@ class Settings(BaseSettings):
     # Browser origins allowed to call the API (the Vite dev server by default).
     cors_origins: list[str] = ["http://localhost:5173"]
 
+    @field_validator("database_url")
+    @classmethod
+    def use_psycopg_driver(cls, value: str) -> str:
+        # Hosted Postgres (Neon, Vercel) hands out plain postgres:// URLs; the app ships psycopg 3.
+        for prefix in ("postgresql://", "postgres://"):
+            if value.startswith(prefix):
+                return "postgresql+psycopg://" + value.removeprefix(prefix)
+        return value
+
     @field_validator("app_now")
     @classmethod
     def require_timezone(cls, value: datetime | None) -> datetime | None:
