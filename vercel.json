@@ -2,7 +2,16 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
     "web": {
-      "root": "frontend/"
+      "root": "frontend/",
+      "routes": [
+        {
+          "handle": "filesystem"
+        },
+        {
+          "src": "/(.*)",
+          "dest": "/index.html"
+        }
+      ]
     },
     "api": {
       "root": "backend/",
@@ -14,13 +23,6 @@
       "source": "/api/(.*)",
       "destination": {
         "service": "api"
-      }
-    },
-    {
-      "source": "/(recordatorios|panel)",
-      "destination": {
-        "service": "web",
-        "path": "/"
       }
     },
     {
