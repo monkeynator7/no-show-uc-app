@@ -1,4 +1,5 @@
-# No-show: cupos que no se pierden
+# Desafío UC Christus
+## No-show: cupos que no se pierden
 
 Herramienta para que la secretaria de un centro médico ambulatorio gestione la agenda del día,
 registre asistencia y ofrezca cada cupo liberado a la persona correcta de la lista de espera. La
@@ -30,7 +31,7 @@ traían nombres ni teléfonos de pacientes: se generan de forma determinística 
 La hora del sistema está fija en la fecha de referencia del desafío, **miércoles 16-12-2026 a las
 12:00**. Los cupos que todavía se pueden recuperar están en la agenda de mañana.
 
-1. En la pantalla inicial cada persona aparece con su rol. Entrar como **Paula Ibarra**,
+1. En la pantalla inicial cada persona aparece con su rol. Entrar como **Paula Ibarra** (nombres ficticios),
    secretaria de admisión.
 2. Ir al **jueves 17 de diciembre** con la flecha de la agenda.
 3. Abrir la cita de las 10:00 de Cardiología (Dr(a). Francisca Fuentes) y **cancelarla**. Faltan
