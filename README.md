@@ -85,7 +85,7 @@ quedaron desactualizados.
 
 ### Para la secretaria
 
-- **Agenda del día:** grilla hora por profesional y box. Cada cita muestra su estado con color y  
+- **Agenda del día:** grilla hora por profesional y box. Cada cita muestra su estado con color y
 texto, y la marca de riesgo de inasistencia (R7). Solo se ofrecen las acciones válidas según R1.
 - **Cancelar:** pide confirmación y avisa si el cupo se libera o no (R2). Si se libera, el panel
 del cupo da dos caminos: *Desde lista de espera* o *Citar de 0*.
@@ -108,18 +108,18 @@ los recordatorios, pero no cambiar citas ni ofertas.
 
 ### Pangui, el asistente (extra)
 
-El botón con la cara de **Pangui**, abajo a la derecha, abre preguntas frecuentes sobre las reglas de la app:
-por qué alguien va primero en la lista, qué significa la marca de riesgo, cuándo se libera un
-cupo o qué cuenta cada número del panel. Sugiere primero las preguntas de la pantalla abierta y
-del rol de la usuaria, y tiene un buscador que ignora tildes y palabras de relleno. Si pasa un minuto sin que
-nadie le pase el mouse, se recoge en una pestaña lateral "Pregúntale a Pangui". Pangui sonríe
-un momento al abrirse y cada vez que responde (`frontend/public/brand/pangui/`, recortadas de
+El botón con la cara de **Pangui**, abajo a la derecha, abre preguntas frecuentes sobre las
+reglas de la app: por qué alguien va primero en la lista, qué significa la marca de riesgo,
+cuándo se libera un cupo o qué cuenta cada número del panel. Sugiere primero las preguntas de la
+pantalla abierta y del rol de la usuaria, y tiene un buscador que ignora tildes y palabras de
+relleno. Si pasa un minuto sin que nadie le pase el mouse, se recoge en una pestaña lateral
+"Pregúntale a Pangui". Pangui sonríe un momento al abrirse y cada vez que responde (`frontend/public/brand/pangui/`, recortadas de
 `docs/asistente/pangui-original.webp`).
 
-No usa inteligencia artificial, pero se podría incorporar: las respuestas están escritas de antemano a partir de las reglas  
-(`frontend/src/features/helper/pangui.ts`), así que nunca inventa ni contradice una regla. Si no
-encuentra la pregunta, lo dice. Las indicaciones completas para un asistente con IA, si algún día
-se quisiera, están en [`docs/asistente/pangui.md`](docs/asistente/pangui.md). Pangui es el
+Hoy no usa inteligencia artificial: las respuestas están escritas de antemano a partir de las
+reglas (`frontend/src/features/helper/pangui.ts`), así que nunca inventa ni contradice una regla.
+Si no encuentra la pregunta, lo dice. Se podría incorporar IA más adelante; las indicaciones
+completas para ese asistente están en [`docs/asistente/pangui.md`](docs/asistente/pangui.md). Pangui es el
 asistente de la UC; aquí es una adaptación para la postulación, no un producto oficial.
 
 ### Detalles de interfaz
@@ -282,7 +282,8 @@ si dos aceptan a la vez.
 
 ## Stack y decisiones
 
-El stack propuesto es FastAPI, React, Tailwind, PostgreSQL es el stack que en general utilizo, se complementa con lo siguiente:
+El stack propuesto (FastAPI, React, Tailwind y PostgreSQL) es el que uso habitualmente. Lo
+complementé con lo siguiente:
 
 | Pieza | Para qué |
 |---|---|
