@@ -38,4 +38,19 @@ describe('PanguiButton', () => {
     await userEvent.type(screen.getByLabelText('¿Qué quieres saber?'), 'estacionamiento')
     expect(screen.getByText(/Eso todavía no lo sé/)).toBeInTheDocument()
   })
+
+  it('tucks into a side tab after a minute without attention, and comes back out on hover', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    renderPage(<PanguiButton staff={SECRETARY} />, { staff: SECRETARY, path: '/' })
+    await act(() => vi.advanceTimersByTimeAsync(59_000))
+    await userEvent.hover(screen.getByRole('button', { name: 'Pangui' }))
+    await act(() => vi.advanceTimersByTimeAsync(59_000))
+    expect(screen.getByRole('button', { name: 'Pangui' })).toBeInTheDocument()
+
+    await act(() => vi.advanceTimersByTimeAsync(2_000))
+    const tab = screen.getByRole('button', { name: 'Pregúntale a Pangui' })
+    await userEvent.hover(tab)
+    expect(screen.getByRole('button', { name: 'Pangui' })).toBeInTheDocument()
+    vi.useRealTimers()
+  })
 })

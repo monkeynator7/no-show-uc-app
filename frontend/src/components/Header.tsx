@@ -2,7 +2,6 @@ import { LogOut } from 'lucide-react'
 import { NavLink } from 'react-router'
 import type { Schemas } from '../api/client'
 import { DemoClock } from '../features/demo/DemoClock'
-import { PanguiButton } from '../features/helper/PanguiButton'
 import { canSeePanel, ROLE_LABEL } from '../lib/roles'
 import { useSession } from '../lib/session'
 import { ModeToggle } from './ModeToggle'
@@ -39,7 +38,6 @@ export function Header({ staff }: { staff: Schemas['StaffOut'] }) {
             <span className="font-medium">{staff.full_name}</span>
             <span className="hidden text-brand-ink/75 xl:inline">, {ROLE_LABEL[staff.role]}</span>
           </p>
-          <PanguiButton staff={staff} />
           <ModeToggle className="text-brand-ink hover:bg-brand-ink/12" />
           <button
             type="button"

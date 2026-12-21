@@ -1,4 +1,5 @@
 # Desafío UC Christus
+
 ## No-show: cupos que no se pierden
 
 Herramienta para que la secretaria de un centro médico ambulatorio gestione la agenda del día,
@@ -32,16 +33,16 @@ La hora del sistema está fija en la fecha de referencia del desafío, **miérco
 12:00**. Los cupos que todavía se pueden recuperar están en la agenda de mañana.
 
 1. En la pantalla inicial cada persona aparece con su rol. Entrar como **Paula Ibarra** (nombres ficticios),
-   secretaria de admisión.
+secretaria de admisión.
 2. Ir al **jueves 17 de diciembre** con la flecha de la agenda.
 3. Abrir la cita de las 10:00 de Cardiología (Dr(a). Francisca Fuentes) y **cancelarla**. Faltan
-   más de 60 minutos, así que el cupo se libera (R2) y se abre la lista de espera.
+más de 60 minutos, así que el cupo se libera (R2) y se abre la lista de espera.
 4. Primero aparece **Fernanda Díaz Tapia** (PAC-022): prioridad Alta y la fecha de ingreso más
-   antigua (R3, el caso CA1). **Ofrecer el cupo** y registrar *Rechaza atención*: pasa a la
-   siguiente persona y las dos ofertas quedan en el registro (R5, CA2).
+antigua (R3, el caso CA1). **Ofrecer el cupo** y registrar *Rechaza atención*: pasa a la
+siguiente persona y las dos ofertas quedan en el registro (R5, CA2).
 5. Registrar *Aceptó* con alguien: se crea la cita nueva en ese mismo box.
 6. Salir y entrar como **Marcela Vidal**, jefa del centro: el **Panel de cupos**, que solo ella
-   ve, ya cuenta ese cupo recuperado.
+ve, ya cuenta ese cupo recuperado.
 
 Para el caso CA3, mover la hora con el reloj del encabezado a las 09:35 del 17-12 y cancelar una
 cita de las 10:00: el sistema avisa que el cupo no se libera. El mismo reloj tiene **Restablecer
@@ -84,37 +85,38 @@ quedaron desactualizados.
 
 ### Para la secretaria
 
-- **Agenda del día:** grilla hora × profesional y box. Cada cita muestra su estado con color y
-  texto, y la marca de riesgo de inasistencia (R7). Solo se ofrecen las acciones válidas según R1.
+- **Agenda del día:** grilla hora por profesional y box. Cada cita muestra su estado con color y  
+texto, y la marca de riesgo de inasistencia (R7). Solo se ofrecen las acciones válidas según R1.
 - **Cancelar:** pide confirmación y avisa si el cupo se libera o no (R2). Si se libera, el panel
-  del cupo da dos caminos: *Desde lista de espera* o *Citar de 0*.
+del cupo da dos caminos: *Desde lista de espera* o *Citar de 0*.
 - **Cupo liberado:** las 5 primeras personas elegibles en orden (R3, R4), cada una con el motivo de
-  su lugar y el teléfono visible para llamar o copiar, con paginación para ver las siguientes.
-  Quienes ya tienen una cita a esa hora aparecen aparte, con la cita que lo impide.
+su lugar y el teléfono visible para llamar o copiar, con paginación para ver las siguientes.
+Quienes ya tienen una cita a esa hora aparecen aparte, con la cita que lo impide.
 - **Hoja de contacto:** listas de espera del paciente y cada llamada que se le hizo.
 - **Recordatorios:** las citas de mañana en el orden en que conviene llamar, agrupadas en
-  *Recordar primero*, *Después* y *Al final*, con el motivo de cada lugar. Si una persona tiene
-  varias citas ese día, una sola llamada.
+*Recordar primero*, *Después* y *Al final*, con el motivo de cada lugar. Si una persona tiene
+varias citas ese día, una sola llamada.
 
 ### Para la jefa
 
 - **Panel de cupos:** por defecto la semana en curso. Cupos recuperados de los liberados, los que
-  todavía se pueden recuperar y las horas perdidas; un gráfico por especialidad de qué pasó con
-  cada hora, con su tabla de detalle; y el historial de ofertas, filtrable por respuesta, paginado
-  y descargable en CSV. El panel es solo de la jefa (la historia 5 del desafío): la secretaria
-  no lo ve en el menú y la API le responde 403. A la vez, la jefa solo lee: puede ver la agenda y
-  los recordatorios, pero no cambiar citas ni ofertas.
+todavía se pueden recuperar y las horas perdidas; un gráfico por especialidad de qué pasó con
+cada hora, con su tabla de detalle; y el historial de ofertas, filtrable por respuesta, paginado
+y descargable en CSV. El panel es solo de la jefa (la historia 5 del desafío): la secretaria
+no lo ve en el menú y la API le responde 403. A la vez, la jefa solo lee: puede ver la agenda y
+los recordatorios, pero no cambiar citas ni ofertas.
 
-### Pangui, el asistente
+### Pangui, el asistente (extra)
 
-El botón con la cara de **Pangui** en el encabezado abre preguntas frecuentes sobre las reglas de la app:
+El botón con la cara de **Pangui**, abajo a la derecha, abre preguntas frecuentes sobre las reglas de la app:
 por qué alguien va primero en la lista, qué significa la marca de riesgo, cuándo se libera un
 cupo o qué cuenta cada número del panel. Sugiere primero las preguntas de la pantalla abierta y
-del rol de la usuaria, y tiene un buscador que ignora tildes y palabras de relleno. Pangui sonríe
+del rol de la usuaria, y tiene un buscador que ignora tildes y palabras de relleno. Si pasa un minuto sin que
+nadie le pase el mouse, se recoge en una pestaña lateral "Pregúntale a Pangui". Pangui sonríe
 un momento al abrirse y cada vez que responde (`frontend/public/brand/pangui/`, recortadas de
 `docs/asistente/pangui-original.webp`).
 
-No usa inteligencia artificial: las respuestas están escritas de antemano a partir de las reglas
+No usa inteligencia artificial, pero se podría incorporar: las respuestas están escritas de antemano a partir de las reglas  
 (`frontend/src/features/helper/pangui.ts`), así que nunca inventa ni contradice una regla. Si no
 encuentra la pregunta, lo dice. Las indicaciones completas para un asistente con IA, si algún día
 se quisiera, están en [`docs/asistente/pangui.md`](docs/asistente/pangui.md). Pangui es el
@@ -123,13 +125,13 @@ asistente de la UC; aquí es una adaptación para la postulación, no un product
 ### Detalles de interfaz
 
 - Lo seleccionado vive en la URL (`?fecha=…&cupo=…&paciente=…`, `/panel?desde=…&hasta=…`): se
-  puede recargar o compartir.
+puede recargar o compartir.
 - Modo claro y oscuro (sigue al sistema y se puede cambiar), con contraste AA verificado en ambos.
 - Foco visible, avisos con `aria-live`, controles de al menos 32 px (40 px los principales) y
-  animaciones que respetan *reducir movimiento*.
+animaciones que respetan *reducir movimiento*.
 - Los colores del gráfico son una paleta validada para daltonismo (deuteranopía, protanopía y
-  tritanopía) en los dos modos. En modo claro algunas series quedan bajo 3:1 de contraste, así
-  que cada segmento tiene su etiqueta y la tabla repite cada número.
+tritanopía) en los dos modos. En modo claro algunas series quedan bajo 3:1 de contraste, así
+que cada segmento tiene su etiqueta y la tabla repite cada número.
 
 ### API
 
@@ -242,7 +244,7 @@ el navegador.
 - **Liberados:** cancelaciones con 60 minutos o más de anticipación (R2).
 - **Recuperados:** liberados que terminaron en una cita nueva.
 - **Por recuperar:** liberados abiertos con hora futura. **Sin recuperar:** abiertos cuya hora ya
-  pasó.
+pasó.
 - **Cancelación tardía:** cancelación sin cupo liberado (menos de 60 minutos): esa hora se perdió.
 - **Horas perdidas:** no asistió + cancelación tardía + liberado sin recuperar.
 - **Ofertas:** cada llamada registrada, por respuesta, más las que esperan respuesta.
@@ -263,25 +265,24 @@ y en la página 100. El plan de ejecución lee 5 filas del índice, no 5.000.
 **Lo que sí cambia es la regla misma, y eso es una decisión clínica, no técnica:**
 
 - **Inanición.** Con 5.000 personas, si siempre hay alguien de prioridad Alta, quien entró con
-  prioridad Baja hace un año nunca llega al principio. Una salida habitual es el
-  *envejecimiento*: subir la prioridad efectiva después de cierto tiempo de espera, o fijar un
-  plazo máximo por prioridad. Cabe en la misma consulta (una columna calculada en el índice) sin
-  perder rendimiento, pero el criterio lo tiene que definir el equipo clínico.
+prioridad Baja hace un año nunca llega al principio. Una salida habitual es el
+*envejecimiento*: subir la prioridad efectiva después de cierto tiempo de espera, o fijar un
+plazo máximo por prioridad. Cabe en la misma consulta (una columna calculada en el índice) sin
+perder rendimiento, pero el criterio lo tiene que definir el equipo clínico.
 - **Empates.** La fecha de ingreso es un día: con 5.000 personas hay muchas del mismo día y
-  prioridad. Hoy desempata el id (el orden de ingreso al sistema), que es determinístico pero no
-  está en la regla. Lo correcto sería guardar la hora de ingreso.
+prioridad. Hoy desempata el id (el orden de ingreso al sistema), que es determinístico pero no
+está en la regla. Lo correcto sería guardar la hora de ingreso.
 - **La lista envejece.** Con 5.000 personas, muchas de las primeras ya se atendieron en otro lado
-  o cambiaron de teléfono, y la secretaria pierde el día llamando. Por eso importa el correo
-  semanal: limpia la lista antes de que alguien tenga que llamar.
+o cambiaron de teléfono, y la secretaria pierde el día llamando. Por eso importa el correo
+semanal: limpia la lista antes de que alguien tenga que llamar.
 - **Una llamada a la vez no alcanza.** Si en vez de llamar se ofreciera el cupo por SMS a las 5
-  primeras a la vez y lo toma quien responda primero, el cupo se recupera en minutos. El modelo
-  actual ya lo permite: una oferta por persona, el cupo bloqueado al aceptar y la base desempatando
-  si dos aceptan a la vez.
+primeras a la vez y lo toma quien responda primero, el cupo se recupera en minutos. El modelo
+actual ya lo permite: una oferta por persona, el cupo bloqueado al aceptar y la base desempatando
+si dos aceptan a la vez.
 
 ## Stack y decisiones
 
-El stack propuesto (FastAPI, React, Tailwind, PostgreSQL) se mantuvo. Lo que agregué, que el spec
-dejaba pendiente:
+El stack propuesto es FastAPI, React, Tailwind, PostgreSQL es el stack que en general utilizo, se complementa con lo siguiente:
 
 | Pieza | Para qué |
 |---|---|
@@ -296,14 +297,14 @@ dejaba pendiente:
 Decisiones principales, con su registro completo en [`docs/adr/`](docs/adr/README.md):
 
 - **Las invariantes críticas viven también en PostgreSQL** (R5 con triggers, R6 con una
-  restricción de exclusión), porque su violación no se corrige después ([ADR-001](docs/adr/001-invariantes-en-postgres.md)).
+restricción de exclusión), porque su violación no se corrige después ([ADR-001](docs/adr/001-invariantes-en-postgres.md)).
 - **SQLAlchemy síncrono**: con este volumen, el código síncrono es más simple de leer y probar, y
-  FastAPI ya corre esos endpoints en un pool de hilos ([ADR-002](docs/adr/002-sqlalchemy-sincrono.md)).
+FastAPI ya corre esos endpoints en un pool de hilos ([ADR-002](docs/adr/002-sqlalchemy-sincrono.md)).
 - **El «ahora» se pasa explícito a las reglas**: las pruebas fijan la hora y la demo puede moverla
-  sin tocar el reloj del servidor ([ADR-003](docs/adr/003-reloj-explicito.md)).
+sin tocar el reloj del servidor ([ADR-003](docs/adr/003-reloj-explicito.md)).
 - **Los códigos de la Norma Técnica N°231** (especialidad, tipo de consulta, tipo de
-  identificador) son catálogos en la base, cargados sin cambios desde los archivos del desafío;
-  las citas y la lista de espera los referencian con clave foránea.
+identificador) son catálogos en la base, cargados sin cambios desde los archivos del desafío;
+las citas y la lista de espera los referencian con clave foránea.
 - **Despliegue en Vercel + Neon** ([ADR-004](docs/adr/004-despliegue-vercel-neon.md)).
 
 Estructura:
@@ -334,12 +335,12 @@ Por alcance del desafío:
 Por tiempo, y lo próximo que haría:
 
 - **Volver a ofrecer el mismo cupo a quien no contestó.** Hoy, quien no contesta sigue en la
-  lista pero no vuelve a aparecer para ese mismo cupo; con pocas personas elegibles, convendría
-  intentarlo de nuevo al final de la ronda.
+lista pero no vuelve a aparecer para ese mismo cupo; con pocas personas elegibles, convendría
+intentarlo de nuevo al final de la ronda.
 - **Ofertas que vencen.** Una oferta sin respuesta bloquea el cupo hasta que alguien la registra;
-  debería vencer sola después de un tiempo.
+debería vencer sola después de un tiempo.
 - **Cancelar después de la hora.** R1 permite cancelar una cita `agendada` aunque su hora ya haya
-  pasado; no libera cupo (R2), pero debería marcarse como no asistió.
+pasado; no libera cupo (R2), pero debería marcarse como no asistió.
 - **Hora de ingreso a la lista** para desempatar sin depender del id (ver la sección de 5.000).
 - Pruebas end-to-end en el navegador (Playwright) y monitoreo de errores en producción.
 - Interfaz para pantallas chicas: la agenda está pensada para el escritorio de la secretaria.
@@ -357,19 +358,19 @@ despliegue, y revisar cada fase antes de pasar a la siguiente.
 **Cómo validé lo que escribió:**
 
 - **Pruebas primero en lo que importa:** los criterios CA1–CA5 se prueban con los casos de
-  `ejemplos_aceptacion.json` sin tocarlos, y las reglas R5 y R6 se prueban contra PostgreSQL, no
-  contra un mock.
+`ejemplos_aceptacion.json` sin tocarlos, y las reglas R5 y R6 se prueban contra PostgreSQL, no
+contra un mock.
 - **Herramientas que no dependen de la IA:** mypy estricto, ruff, oxlint, TypeScript y la CI en
-  cada push. Los tipos del front se generan desde la API, así que un desajuste no compila.
+cada push. Los tipos del front se generan desde la API, así que un desajuste no compila.
 - **Revisiones dedicadas** con criterios de arquitectura y de buenas prácticas de FastAPI, que
-  encontraron problemas reales. El más serio: una persona con ofertas en dos cupos podía aceptar
-  ambos y quedar con dos citas desde una sola entrada de la lista. Se corrigió y tiene su prueba.
+encontraron problemas reales. El más serio: una persona con ofertas en dos cupos podía aceptar
+ambos y quedar con dos citas desde una sola entrada de la lista. Se corrigió y tiene su prueba.
 - **Revisión en el navegador** de cada pantalla, en modo claro y oscuro, recorriendo los flujos.
-  Así apareció, por ejemplo, que una misma persona tenía varios recordatorios el mismo día, lo que
-  llevó a agruparlos en una sola llamada.
+Así apareció, por ejemplo, que una misma persona tenía varios recordatorios el mismo día, lo que
+llevó a agruparlos en una sola llamada.
 - **La paleta del gráfico se validó con un script** (contraste y daltonismo), no a ojo.
 - **La demo publicada se probó** de punta a punta: cancelar, ofrecer, aceptar y ver el resultado
-  en el panel.
+en el panel.
 
 Los datos de pacientes son ficticios y nunca se usaron datos reales en ningún paso.
 
