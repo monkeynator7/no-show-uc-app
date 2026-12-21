@@ -265,6 +265,27 @@ def test_patient_search_escapes_wildcards(client: TestClient) -> None:
     assert client.get("/api/patients", params={"q": "%%"}, headers=SECRETARY).json() == []
 
 
+def test_patient_reads_stay_within_the_center(client: TestClient, session: Session) -> None:
+    # PAC-070 only waits in CEN-02; PAC-022 only appears in CEN-01.
+    other = StaffUser(full_name="Otra", role=StaffRole.SECRETARY, center_id="CEN-02")
+    session.add(other)
+    session.flush()
+    theirs = {"X-Staff-Id": str(other.id)}
+
+    def search(q: str, headers: dict[str, str]) -> list[str]:
+        response = client.get("/api/patients", params={"q": q}, headers=headers)
+        return [p["id"] for p in response.json()]
+
+    assert search("PAC-070", SECRETARY) == []
+    assert search("PAC-070", theirs) == ["PAC-070"]
+    assert search("PAC-022", theirs) == []
+
+    assert client.get("/api/patients/PAC-070/contact-log", headers=SECRETARY).status_code == 404
+    assert client.get("/api/patients/PAC-022/contact-log", headers=theirs).status_code == 404
+    log = client.get("/api/patients/PAC-070/contact-log", headers=theirs).json()
+    assert {e["center_id"] for e in log["waitlist"]} == {"CEN-02"}
+
+
 # --- Demo controls -------------------------------------------------------------------------
 
 

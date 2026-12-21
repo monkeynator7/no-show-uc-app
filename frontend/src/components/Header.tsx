@@ -1,5 +1,5 @@
 import { LogOut } from 'lucide-react'
-import { NavLink } from 'react-router'
+import { NavLink, useSearchParams } from 'react-router'
 import type { Schemas } from '../api/client'
 import { DemoClock } from '../features/demo/DemoClock'
 import { canSeePanel, ROLE_LABEL } from '../lib/roles'
@@ -11,9 +11,13 @@ const NAV = [
   ['/recordatorios', 'Recordatorios'],
 ] as const
 const PANEL = ['/panel', 'Panel de cupos'] as const
+/** Agenda and reminders share the chosen day, so moving between them keeps it. */
+const SHARES_DAY = new Set<string>(['/', '/recordatorios'])
 
 export function Header({ staff }: { staff: Schemas['StaffOut'] }) {
   const { signOut } = useSession()
+  const [params] = useSearchParams()
+  const day = params.get('fecha')
   return (
     <header className="border-b-4 border-brand-line bg-brand text-brand-ink [&_:focus-visible]:outline-brand-ink">
       <div className="flex h-14 items-center gap-4 px-4 lg:px-6">
@@ -24,7 +28,7 @@ export function Header({ staff }: { staff: Schemas['StaffOut'] }) {
           {(canSeePanel(staff.role) ? [...NAV, PANEL] : NAV).map(([to, label]) => (
             <NavLink
               key={to}
-              to={to}
+              to={day && SHARES_DAY.has(to) ? `${to}?fecha=${day}` : to}
               end
               className="flex items-center border-b-4 border-transparent px-3 pt-1 text-sm font-medium text-brand-ink/80 hover:text-brand-ink aria-[current=page]:border-brand-ink aria-[current=page]:text-brand-ink"
             >

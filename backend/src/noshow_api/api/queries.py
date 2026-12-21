@@ -7,7 +7,7 @@ from collections.abc import Collection, Sequence
 from datetime import date, datetime, time, timedelta
 from typing import Any
 
-from sqlalchemy import ColumnElement, select
+from sqlalchemy import ColumnElement, exists, select
 from sqlalchemy.orm import Session, aliased
 
 from noshow_api.api.schemas import (
@@ -328,30 +328,47 @@ def candidates(
 # --- Patients ------------------------------------------------------------------------------
 
 
-def search_patients(session: Session, query: str, *, limit: int) -> Sequence[Patient]:
+def _in_center(center_id: str) -> ColumnElement[bool]:
+    """A patient belongs to a center when it has an appointment or a waitlist entry there."""
+    return exists().where(
+        Appointment.patient_id == Patient.id, Appointment.center_id == center_id
+    ) | exists().where(WaitlistEntry.patient_id == Patient.id, WaitlistEntry.center_id == center_id)
+
+
+def search_patients(
+    session: Session, query: str, *, center_id: str, limit: int
+) -> Sequence[Patient]:
     pattern = "%" + query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
     return session.scalars(
         select(Patient)
         .where(
-            Patient.id.ilike(pattern, escape="\\") | Patient.full_name.ilike(pattern, escape="\\")
+            Patient.id.ilike(pattern, escape="\\") | Patient.full_name.ilike(pattern, escape="\\"),
+            _in_center(center_id),
         )
         .order_by(Patient.id)
         .limit(limit)
     ).all()
 
 
-def contact_log(session: Session, patient_id: str, *, now: datetime) -> ContactLogOut:
-    patient = session.get(Patient, patient_id)
+def contact_log(
+    session: Session, patient_id: str, *, center_id: str, now: datetime
+) -> ContactLogOut:
+    # Another center's patient reads as missing, so the API does not reveal who exists elsewhere.
+    patient = session.scalars(
+        select(Patient).where(Patient.id == patient_id, _in_center(center_id))
+    ).one_or_none()
     if patient is None:
         raise NotFoundError(f"El paciente {patient_id} no existe.")
 
     entries = session.execute(
         select(WaitlistEntry, Specialty)
         .join(Specialty, Specialty.code == WaitlistEntry.specialty_code)
-        .where(WaitlistEntry.patient_id == patient_id)
+        .where(WaitlistEntry.patient_id == patient_id, WaitlistEntry.center_id == center_id)
         .order_by(WaitlistEntry.entered_on)
     ).all()
-    patient_offers = offers(session, WaitlistEntry.patient_id == patient_id)
+    patient_offers = offers(
+        session, WaitlistEntry.patient_id == patient_id, WaitlistEntry.center_id == center_id
+    )
     slot_info = {
         s.id: s for s in slots(session, ReleasedSlot.id.in_({o.slot_id for o in patient_offers}))
     }

@@ -127,7 +127,7 @@ asistente de la UC; aquí es una adaptación para la postulación, no un product
 - Lo seleccionado vive en la URL (`?fecha=…&cupo=…&paciente=…`, `/panel?desde=…&hasta=…`): se
 puede recargar o compartir.
 - Modo claro y oscuro (sigue al sistema y se puede cambiar), con contraste AA verificado en ambos.
-- Foco visible, avisos con `aria-live`, controles de al menos 32 px (40 px los principales) y
+- Enlace *Saltar al contenido* para teclado, foco visible, avisos con `aria-live`, controles de al menos 32 px (40 px los principales) y
 animaciones que respetan *reducir movimiento*.
 - Los colores del gráfico son una paleta validada para daltonismo (deuteranopía, protanopía y
 tritanopía) en los dos modos. En modo claro algunas series quedan bajo 3:1 de contraste, así
@@ -138,7 +138,7 @@ que cada segmento tiene su etiqueta y la tabla repite cada número.
 Documentación interactiva en `/api/docs`. Para entrar se elige una usuaria con `GET /api/staff` y
 se envía su id en el header `X-Staff-Id` (el login real está fuera de alcance). Solo las
 secretarias registran acciones, solo la jefa ve el panel y el historial de ofertas, y cada usuaria
-ve su propio centro.
+ve su propio centro, también al buscar pacientes o abrir su hoja de contacto.
 
 | Flujo | Endpoint |
 |---|---|
@@ -344,7 +344,8 @@ debería vencer sola después de un tiempo.
 pasado; no libera cupo (R2), pero debería marcarse como no asistió.
 - **Hora de ingreso a la lista** para desempatar sin depender del id (ver la sección de 5.000).
 - Pruebas end-to-end en el navegador (Playwright) y monitoreo de errores en producción.
-- Interfaz para pantallas chicas: la agenda está pensada para el escritorio de la secretaria.
+- Interfaz para pantallas chicas: la agenda está pensada para el escritorio de la secretaria. Por
+ahora, bajo 1024 px de ancho la app avisa que se ve mejor en un computador.
 
 ## Cómo usé y validé la IA
 

@@ -16,18 +16,18 @@ router = APIRouter(tags=["pacientes"])
 @router.get("/patients", response_model=list[PatientRef], summary="Buscar por código o nombre")
 def search_patients(
     session: SessionDep,
-    _: CurrentStaff,
+    staff: CurrentStaff,
     q: Annotated[str, Query(min_length=2, max_length=50)],
     limit: Annotated[int, Query(ge=1, le=20)] = 10,
 ) -> Sequence[Patient]:
-    return queries.search_patients(session, q, limit=limit)
+    return queries.search_patients(session, q, center_id=staff.center_id, limit=limit)
 
 
 @router.get("/patients/{patient_id}/contact-log", summary="Hoja de contacto del paciente")
 def contact_log(
-    patient_id: str, session: SessionDep, _: CurrentStaff, now: NowDep
+    patient_id: str, session: SessionDep, staff: CurrentStaff, now: NowDep
 ) -> ContactLogOut:
-    return queries.contact_log(session, patient_id, now=now)
+    return queries.contact_log(session, patient_id, center_id=staff.center_id, now=now)
 
 
 @router.post(

@@ -149,7 +149,7 @@ function PendingOffer({
     <div className="flex flex-col gap-4 rounded-[var(--radius-card)] border-2 border-accent bg-paper p-4">
       <div className="flex flex-col gap-2">
         <p className="text-sm text-muted">Ofreciendo el cupo a</p>
-        <h3 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">
+        <h3 ref={heading} tabIndex={-1} className="rounded-sm text-xl font-semibold">
           <button
             type="button"
             onClick={() => onOpenPatient(offer.patient.id)}
