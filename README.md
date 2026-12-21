@@ -105,6 +105,19 @@ quedaron desactualizados.
   no lo ve en el menú y la API le responde 403. A la vez, la jefa solo lee: puede ver la agenda y
   los recordatorios, pero no cambiar citas ni ofertas.
 
+### Pangui, el asistente
+
+El botón **Pangui** del encabezado abre preguntas frecuentes sobre las reglas de la app:
+por qué alguien va primero en la lista, qué significa la marca de riesgo, cuándo se libera un
+cupo o qué cuenta cada número del panel. Sugiere primero las preguntas de la pantalla abierta y
+del rol de la usuaria, y tiene un buscador que ignora tildes y palabras de relleno.
+
+No usa inteligencia artificial: las respuestas están escritas de antemano a partir de las reglas
+(`frontend/src/features/helper/pangui.ts`), así que nunca inventa ni contradice una regla. Si no
+encuentra la pregunta, lo dice. Las indicaciones completas para un asistente con IA, si algún día
+se quisiera, están en [`docs/asistente/pangui.md`](docs/asistente/pangui.md). Pangui es el
+asistente de la UC; aquí es una adaptación para la postulación, no un producto oficial.
+
 ### Detalles de interfaz
 
 - Lo seleccionado vive en la URL (`?fecha=…&cupo=…&paciente=…`, `/panel?desde=…&hasta=…`): se

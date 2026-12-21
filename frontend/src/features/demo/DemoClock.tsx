@@ -44,7 +44,7 @@ export function DemoClock() {
       <button
         type="button"
         onClick={openSheet}
-        className="num inline-flex h-10 cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-3 text-sm hover:bg-brand-ink/12"
+        className="num inline-flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded-[var(--radius-control)] px-3 text-sm hover:bg-brand-ink/12"
         aria-label={`Hora simulada: ${label}. Cambiar`}
       >
         <Clock aria-hidden className="size-4" />
