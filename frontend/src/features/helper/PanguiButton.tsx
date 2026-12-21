@@ -1,9 +1,10 @@
-import { MessageCircleQuestion } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useLocation } from 'react-router'
 import type { Schemas } from '../../api/client'
 import { Sheet } from '../../components/Sheet'
 import { FALLBACK, screenFor, searchTopics } from './pangui'
+import { PanguiFace } from './PanguiFace'
+import { useSmile } from './useSmile'
 
 /** Pangui: answers about the app's rules, from a fixed set of questions. No AI behind it. */
 export function PanguiButton({ staff }: { staff: Schemas['StaffOut'] }) {
@@ -13,9 +14,9 @@ export function PanguiButton({ staff }: { staff: Schemas['StaffOut'] }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] px-2.5 text-sm font-medium text-brand-ink hover:bg-brand-ink/12"
+        className="group inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] px-2 text-sm font-medium text-brand-ink hover:bg-brand-ink/12"
       >
-        <MessageCircleQuestion aria-hidden className="size-5" />
+        <PanguiFace className="size-7" />
         <span className="sr-only xl:not-sr-only">Pangui</span>
       </button>
       <Sheet
@@ -35,9 +36,17 @@ function PanguiPanel({ role }: { role: Schemas['StaffRole'] }) {
   const [query, setQuery] = useState('')
   const inputId = useId()
   const topics = searchTopics(role, screenFor(pathname, search), query)
+  const { smiling, smile } = useSmile()
+  useEffect(smile, [smile])
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <PanguiFace smiling={smiling} className="size-16" />
+        <p className="rounded-[var(--radius-card)] bg-paper-2 px-3 py-2 text-sm text-ink-2">
+          ¡Hola! Soy Pangui. Elige una pregunta o escribe lo que buscas.
+        </p>
+      </div>
       <div className="flex flex-col gap-1">
         <label htmlFor={inputId} className="text-sm font-medium">
           ¿Qué quieres saber?
@@ -59,7 +68,10 @@ function PanguiPanel({ role }: { role: Schemas['StaffRole'] }) {
           <ul className="flex flex-col gap-2">
             {topics.map((t) => (
               <li key={t.id}>
-                <details className="group rounded-[var(--radius-control)] border border-rule bg-paper open:border-accent">
+                <details
+                  onToggle={(e) => e.currentTarget.open && smile()}
+                  className="rounded-[var(--radius-control)] border border-rule bg-paper open:border-accent"
+                >
                   <summary className="cursor-pointer list-none px-3 py-2.5 text-sm font-medium text-ink hover:bg-paper-3 [&::-webkit-details-marker]:hidden">
                     {t.question}
                   </summary>

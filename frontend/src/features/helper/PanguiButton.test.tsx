@@ -1,6 +1,6 @@
-import { screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { MANAGER, renderPage, SECRETARY } from '../../test/render'
 import { PanguiButton } from './PanguiButton'
 
@@ -14,6 +14,22 @@ describe('PanguiButton', () => {
     expect(screen.getByText(/Primero va la prioridad clínica/)).toBeVisible()
     expect(screen.getByText('Regla R3 del desafío.')).toBeInTheDocument()
     expect(screen.queryByText('¿Qué son las horas perdidas?')).not.toBeInTheDocument()
+  })
+
+  it('smiles when it opens and when it answers, then goes back to its usual face', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    renderPage(<PanguiButton staff={SECRETARY} />, { staff: SECRETARY, path: '/' })
+    await userEvent.click(screen.getByRole('button', { name: 'Pangui' }))
+    const dialog = await screen.findByRole('dialog')
+    const smile = () => dialog.querySelector('[data-smiling]')
+    expect(smile()).not.toBeNull()
+
+    await act(() => vi.advanceTimersByTimeAsync(1000))
+    expect(smile()).toBeNull()
+
+    await userEvent.click(screen.getByText('¿Qué significa el triángulo ⚠?'))
+    expect(smile()).not.toBeNull()
+    vi.useRealTimers()
   })
 
   it('answers with the default reply when it does not know', async () => {

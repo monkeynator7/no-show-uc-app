@@ -107,10 +107,12 @@ quedaron desactualizados.
 
 ### Pangui, el asistente
 
-El botón **Pangui** del encabezado abre preguntas frecuentes sobre las reglas de la app:
+El botón con la cara de **Pangui** en el encabezado abre preguntas frecuentes sobre las reglas de la app:
 por qué alguien va primero en la lista, qué significa la marca de riesgo, cuándo se libera un
 cupo o qué cuenta cada número del panel. Sugiere primero las preguntas de la pantalla abierta y
-del rol de la usuaria, y tiene un buscador que ignora tildes y palabras de relleno.
+del rol de la usuaria, y tiene un buscador que ignora tildes y palabras de relleno. Pangui sonríe
+un momento al abrirse y cada vez que responde (`frontend/public/brand/pangui/`, recortadas de
+`docs/asistente/pangui-original.webp`).
 
 No usa inteligencia artificial: las respuestas están escritas de antemano a partir de las reglas
 (`frontend/src/features/helper/pangui.ts`), así que nunca inventa ni contradice una regla. Si no
