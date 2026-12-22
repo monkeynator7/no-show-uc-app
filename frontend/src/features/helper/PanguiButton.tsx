@@ -2,20 +2,25 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import type { Schemas } from '../../api/client'
 import { Sheet } from '../../components/Sheet'
+import { coversControl } from './covers'
 import { FALLBACK, screenFor, searchTopics } from './pangui'
 import { PanguiFace } from './PanguiFace'
 import { useSmile } from './useSmile'
 
 const IDLE_MS = 60_000
+const COVER_CHECK_MS = 1_000
 /** Slow enough to read as Pangui moving to the side, not a swap. */
 const SLIDE = 'motion-safe:transition-[opacity,transform] motion-safe:duration-500 motion-safe:ease-[var(--ease-out)]'
 
 /** Pangui: answers about the app's rules, from a fixed set of questions. No AI behind it.
- * Big in the corner at first; after a minute without attention it tucks into a small side tab. */
+ * Big in the corner at first; it tucks into a small side tab after a minute without attention,
+ * or as soon as it sits on top of a button or link. */
 export function PanguiButton({ staff }: { staff: Schemas['StaffOut'] }) {
   const [open, setOpen] = useState(false)
   const [tucked, setTucked] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const big = useRef<HTMLButtonElement>(null)
+  const hovered = useRef(false)
 
   const scheduleTuck = useCallback(() => {
     clearTimeout(timer.current)
@@ -37,6 +42,23 @@ export function PanguiButton({ staff }: { staff: Schemas['StaffOut'] }) {
     return () => clearTimeout(timer.current)
   }, [open, scheduleTuck])
 
+  // Get out of the way of what is underneath (a pager, a button), unless the user is on Pangui.
+  useEffect(() => {
+    if (open || tucked) return
+    const check = () => {
+      if (!hovered.current && big.current && coversControl(big.current)) setTucked(true)
+    }
+    check()
+    const interval = setInterval(check, COVER_CHECK_MS)
+    window.addEventListener('scroll', check, { capture: true, passive: true })
+    window.addEventListener('resize', check)
+    return () => {
+      clearInterval(interval)
+      window.removeEventListener('scroll', check, { capture: true })
+      window.removeEventListener('resize', check)
+    }
+  }, [open, tucked])
+
   return (
     <>
       {/* Both stay mounted so one can fade and slide into the other. */}
@@ -46,15 +68,25 @@ export function PanguiButton({ staff }: { staff: Schemas['StaffOut'] }) {
         onPointerEnter={wake}
         aria-hidden={!tucked || undefined}
         inert={!tucked}
-        className={`group fixed right-0 bottom-6 z-30 inline-flex cursor-pointer items-center gap-2 rounded-l-full border border-r-0 border-rule bg-paper py-1.5 pr-4 pl-1.5 text-sm font-medium text-ink shadow-lg hover:border-accent ${SLIDE} ${tucked ? 'opacity-100 delay-300' : 'pointer-events-none translate-x-full opacity-0'}`}
+        className={`group fixed right-0 bottom-24 z-30 inline-flex cursor-pointer items-center rounded-l-full border border-r-0 border-rule bg-paper p-1 pr-1.5 shadow-lg hover:border-accent ${SLIDE} ${tucked ? 'opacity-100 delay-300' : 'pointer-events-none translate-x-full opacity-0'}`}
       >
-        <PanguiFace className="size-10" />
-        Pregúntale a Pangui
+        <PanguiFace className="size-8" />
+        {/* Only the face peeks from the edge, clear of pagers and buttons; the name shows on hover. */}
+        <span className="pointer-events-none absolute right-full mr-2 rounded-full border border-rule bg-paper px-3 py-1.5 text-sm font-medium whitespace-nowrap text-ink opacity-0 shadow-lg group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:transition-opacity motion-safe:duration-[var(--dur-short)]">
+          Pregúntale a Pangui
+        </span>
       </button>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        onPointerEnter={wake}
+        ref={big}
+        onPointerEnter={() => {
+          hovered.current = true
+          wake()
+        }}
+        onPointerLeave={() => {
+          hovered.current = false
+        }}
         onFocus={wake}
         aria-hidden={tucked || undefined}
         inert={tucked}

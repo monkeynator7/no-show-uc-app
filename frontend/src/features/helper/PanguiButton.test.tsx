@@ -53,4 +53,19 @@ describe('PanguiButton', () => {
     expect(screen.getByRole('button', { name: 'Pangui' })).toBeInTheDocument()
     vi.useRealTimers()
   })
+
+  it('tucks away at once when it sits on top of a button', async () => {
+    const pager = document.createElement('button')
+    document.body.append(pager)
+    const rect = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockReturnValue({ left: 0, top: 0, width: 100, height: 100 } as DOMRect)
+    document.elementsFromPoint = () => [pager, document.body]
+
+    renderPage(<PanguiButton staff={SECRETARY} />, { staff: SECRETARY, path: '/' })
+    expect(await screen.findByRole('button', { name: 'Pregúntale a Pangui' })).toBeInTheDocument()
+
+    rect.mockRestore()
+    pager.remove()
+  })
 })

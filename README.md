@@ -2,6 +2,8 @@
 
 ## No-show: cupos que no se pierden
 
+**Autora:** Monica Carvajal Romero · [LinkedIn](https://www.linkedin.com/in/monicarvajalr) · [mcarvajalrm@gmail.com](mailto:mcarvajalrm@gmail.com)
+
 Herramienta para que la secretaria de un centro médico ambulatorio gestione la agenda del día,
 registre asistencia y ofrezca cada cupo liberado a la persona correcta de la lista de espera. La
 jefa del centro ve cuántos cupos se recuperan y por qué se pierden.
@@ -112,8 +114,8 @@ El botón con la cara de **Pangui**, abajo a la derecha, abre preguntas frecuent
 reglas de la app: por qué alguien va primero en la lista, qué significa la marca de riesgo,
 cuándo se libera un cupo o qué cuenta cada número del panel. Sugiere primero las preguntas de la
 pantalla abierta y del rol de la usuaria, y tiene un buscador que ignora tildes y palabras de
-relleno. Si pasa un minuto sin que nadie le pase el mouse, se recoge en una pestaña lateral
-"Pregúntale a Pangui". Pangui sonríe un momento al abrirse y cada vez que responde (`frontend/public/brand/pangui/`, recortadas de
+relleno. Si pasa un minuto sin que nadie le pase el mouse, o si queda encima de un botón o un enlace,
+se recoge y solo asoma su cara en el borde derecho. Pangui sonríe un momento al abrirse y cada vez que responde (`frontend/public/brand/pangui/`, recortadas de
 `docs/asistente/pangui-original.webp`).
 
 Hoy no usa inteligencia artificial: las respuestas están escritas de antemano a partir de las
